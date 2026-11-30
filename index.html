@@ -2896,11 +2896,9 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
 </head>
 <body class="booting">
 
-<div id="bootOverlay" aria-live="polite">
-  <div class="bootbox">
-    <div class="bootspinner"></div>
-    <div class="boottxt">Connecting to live data…</div>
-  </div>
+<div id="bootOverlay" class="curtain" aria-live="polite" aria-label="Loading">
+  <div class="ct-l"></div><div class="ct-r"></div>
+  <div class="ct-c"><div class="ct-logo">M</div><div class="ct-name">Mohammadia<small>Library &amp; Computer</small></div><div class="ct-bar"><i></i></div></div>
 </div>
 
 <div id="saleSuccessOverlay" class="sale-success-overlay no-print" aria-hidden="true">
@@ -5288,11 +5286,16 @@ async function runAddStockOp(op){
   }catch(err){console.error('Add stock sync failed, will retry:',err);return {ok:false}}
   return {ok:true,finalStock};
 }
+/* Curtain reveal: the two curtains slide apart and the page rises in behind them */
 function hideBootOverlay(){
   const o=document.getElementById('bootOverlay');
-  if(!o)return;
-  o.classList.add('hide');
-  setTimeout(()=>{o.style.display='none'},280);
+  if(!o||o.classList.contains('open')||o._wait)return;
+  /* keep the curtain closed for a moment even when everything loads instantly, so the reveal is seen */
+  const shown=performance.now();if(shown<750){o._wait=1;setTimeout(()=>{o._wait=0;hideBootOverlay()},750-shown);return}
+  o.classList.add('open');
+  document.body.classList.add('reveal');
+  setTimeout(()=>{o.style.display='none'},1000);
+  setTimeout(()=>document.body.classList.remove('reveal'),2200);
 }
 function startCloudSync(){
   setSyncPill('☁️ Connecting…',false);
@@ -14059,4 +14062,69 @@ html[data-theme="dark"] #stockListModal .sr-t thead th{background:#1c2128!import
   });
 })();
 </script>
+<script id="cashFitJs">
+/* Daily Cash lists: a name that is longer than its box (e.g. bill no. 106202***2450 in a narrow column)
+   gets a smaller font so it shows in full; short names keep the normal size. Full text also on hover. */
+(function(){
+  var cv=document.createElement('canvas').getContext('2d');
+  function fit(inp){
+    var v=inp.value||'';inp.title=v;inp.style.fontSize='';
+    if(!v)return;
+    var cs=getComputedStyle(inp),base=parseFloat(cs.fontSize)||14,room=inp.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-2;
+    if(room<=0)return;
+    cv.font=cs.fontWeight+' '+base+'px '+cs.fontFamily;
+    var w=cv.measureText(v).width;
+    if(w>room){var fs=Math.max(10,Math.floor(base*room/w*10)/10);inp.style.fontSize=fs+'px'}
+  }
+  function fitAll(){document.querySelectorAll('#cashGrid .cash-row input[data-part="note"],#cashGrid .cash-row input[data-part="name"]').forEach(fit)}
+  window.cashFitNames=fitAll;
+  var o=window.renderDailyCash;
+  if(typeof o==='function')window.renderDailyCash=function(){var r=o.apply(this,arguments);try{requestAnimationFrame(fitAll)}catch(e){}return r};
+  var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(fitAll,150)});
+  document.addEventListener('input',function(e){var x=e.target;if(x&&x.matches&&x.matches('#cashGrid .cash-row input[data-part="note"],#cashGrid .cash-row input[data-part="name"]'))fit(x)});
+  var _oam=window.openActionModal;
+  if(typeof _oam==='function')window.openActionModal=function(id){var r=_oam.apply(this,arguments);if(id==='dailyCashModal')setTimeout(fitAll,60);return r};
+})();
+</script>
+<style id="curtainCss">
+/* ===== Curtain reveal on app open ===== */
+html body #bootOverlay.curtain{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:hidden;opacity:1!important;pointer-events:auto}
+#bootOverlay.curtain .ct-l,#bootOverlay.curtain .ct-r{position:absolute;top:0;bottom:0;width:50.5%;background-color:var(--t-nav,#0f1f3d);
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 22px,rgba(0,0,0,.10) 22px 44px),linear-gradient(180deg,var(--t-nav,#0f1f3d),var(--t-nav2,#14284d));
+  transition:transform .9s cubic-bezier(.77,0,.18,1);will-change:transform}
+#bootOverlay.curtain .ct-l{left:0;box-shadow:inset -18px 0 30px -14px rgba(0,0,0,.45)}
+#bootOverlay.curtain .ct-r{right:0;box-shadow:inset 18px 0 30px -14px rgba(0,0,0,.45)}
+#bootOverlay.curtain .ct-c{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;color:#fff;transition:opacity .35s ease,transform .45s ease;animation:ctIn .6s ease both}
+#bootOverlay.curtain .ct-logo{width:78px;height:78px;border-radius:50%;background:var(--t-blue,#1d6bf3);color:#fff;display:flex;align-items:center;justify-content:center;font:800 38px/1 'Inter',Arial,sans-serif;box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 0 8px rgba(255,255,255,.07);animation:ctPulse 1.8s ease-in-out infinite}
+html[data-accent="black"] #bootOverlay.curtain .ct-logo{background:#fff;color:#000}
+#bootOverlay.curtain .ct-name{display:flex;flex-direction:column;align-items:center;font:800 22px/1.2 'Inter',Arial,sans-serif;letter-spacing:-.2px}
+#bootOverlay.curtain .ct-name small{font-size:13px;font-weight:500;opacity:.7;letter-spacing:.4px;margin-top:3px}
+#bootOverlay.curtain .ct-bar{width:150px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:4px}
+#bootOverlay.curtain .ct-bar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:ctBar 1.15s ease-in-out infinite}
+#bootOverlay.curtain.open{pointer-events:none}
+#bootOverlay.curtain.open .ct-l{transform:translateX(-101%)}
+#bootOverlay.curtain.open .ct-r{transform:translateX(101%)}
+#bootOverlay.curtain.open .ct-c{animation:none;opacity:0;transform:scale(.9)}
+#bootOverlay.curtain.open .ct-logo,#bootOverlay.curtain.open .ct-bar i{animation:none}
+@keyframes ctIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ctPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes ctBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+/* the page rises in behind the curtain, one block after another */
+@keyframes rvUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+body.reveal .main .topbar,body.reveal .main .dash-cards .stat,body.reveal .main .profit-card,body.reveal .main #dxToday,body.reveal #sidebar .sb-item,body.reveal #loginScreen .bk-card,body.reveal #loginScreen .bk-top{animation:rvUp .6s cubic-bezier(.2,.7,.2,1) both}
+body.reveal .main .topbar{animation-delay:.25s}
+body.reveal .main .dash-cards .stat:nth-child(1){animation-delay:.32s}body.reveal .main .dash-cards .stat:nth-child(2){animation-delay:.38s}
+body.reveal .main .dash-cards .stat:nth-child(3){animation-delay:.44s}body.reveal .main .dash-cards .stat:nth-child(4){animation-delay:.50s}
+body.reveal .main .dash-cards .stat:nth-child(5){animation-delay:.56s}body.reveal .main .dash-cards .stat:nth-child(6){animation-delay:.62s}
+body.reveal .main .dash-cards .stat:nth-child(7){animation-delay:.68s}body.reveal .main .dash-cards .stat:nth-child(8){animation-delay:.74s}
+body.reveal .main .profit-card{animation-delay:.80s}body.reveal .main #dxToday{animation-delay:.88s}
+body.reveal #sidebar .sb-item{animation-duration:.45s;animation-delay:.3s}
+body.reveal #loginScreen .bk-top{animation-delay:.25s}body.reveal #loginScreen .bk-card{animation-delay:.38s}
+@media (prefers-reduced-motion:reduce){
+  #bootOverlay.curtain .ct-l,#bootOverlay.curtain .ct-r,#bootOverlay.curtain .ct-c{transition:opacity .2s ease}
+  #bootOverlay.curtain.open .ct-l,#bootOverlay.curtain.open .ct-r{transform:none;opacity:0}
+  #bootOverlay.curtain .ct-logo,#bootOverlay.curtain .ct-bar i{animation:none}
+  body.reveal *{animation:none!important}
+}
+</style>
 </body></html>
