@@ -14087,21 +14087,22 @@ html[data-theme="dark"] #stockListModal .sr-t thead th{background:#1c2128!import
 })();
 </script>
 <style id="curtainCss">
-/* ===== Curtain reveal on app open: pink → orange → yellow layers lift up, then the app ===== */
+/* ===== Curtain reveal on app open: sidebar colour → accent → light accent layers lift up (follows the colour theme) ===== */
+html[data-accent="black"] #bootOverlay.lift .cv2{background:#3f3f46}html[data-accent="black"] #bootOverlay.lift .cv3{background:#e4e4e7}
 html body #bootOverlay.curtain{position:fixed;inset:0;z-index:99999;display:block;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:hidden;opacity:1!important;pointer-events:auto}
 #bootOverlay.lift .cv{position:absolute;inset:0;will-change:transform;transition:transform .62s cubic-bezier(.76,0,.24,1)}
-#bootOverlay.lift .cv1{z-index:3;background:#e8245a;display:flex;align-items:center;justify-content:center}
-#bootOverlay.lift .cv2{z-index:2;background:#ec5b1d;transition-delay:.14s}
-#bootOverlay.lift .cv3{z-index:1;background:#f5c518;transition-delay:.28s}
+#bootOverlay.lift .cv1{z-index:3;background:linear-gradient(160deg,var(--t-nav2,#14284d),var(--t-nav,#0f1f3d));display:flex;align-items:center;justify-content:center}
+#bootOverlay.lift .cv2{z-index:2;background:var(--t-blue,#1d6bf3);transition-delay:.14s}
+#bootOverlay.lift .cv3{z-index:1;background:color-mix(in srgb,var(--t-blue,#1d6bf3) 22%,#fff);transition-delay:.28s}
 #bootOverlay.lift .cv-in{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;transition:opacity .25s ease,transform .45s ease}
 #bootOverlay.lift .cv-brand{font:900 clamp(44px,9vw,92px)/1 'Inter',Arial,sans-serif;letter-spacing:-.045em;animation:cvIn .7s cubic-bezier(.2,.8,.2,1) both}
-#bootOverlay.lift .cv-brand b{color:#f5c518;display:inline-block;animation:cvDot 1.1s ease-in-out .7s infinite}
+#bootOverlay.lift .cv-brand b{color:color-mix(in srgb,var(--t-blue,#1d6bf3) 55%,#fff);display:inline-block;animation:cvDot 1.1s ease-in-out .7s infinite}
 #bootOverlay.lift .cv-sub{font:600 clamp(13px,1.6vw,17px)/1.2 'Inter',Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;opacity:.82;animation:cvIn .7s cubic-bezier(.2,.8,.2,1) .12s both}
 /* little dots fly in and settle while it loads */
 #bootOverlay.lift .cv-dots{position:relative;width:120px;height:14px;margin-top:14px}
 #bootOverlay.lift .cv-dots i{position:absolute;top:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff;opacity:.9;animation:cvFly 1.6s cubic-bezier(.3,.7,.2,1) infinite}
-#bootOverlay.lift .cv-dots i:nth-child(2){background:#f5c518;animation-delay:.12s}#bootOverlay.lift .cv-dots i:nth-child(3){animation-delay:.24s}
-#bootOverlay.lift .cv-dots i:nth-child(4){background:#ffd6e2;animation-delay:.36s}#bootOverlay.lift .cv-dots i:nth-child(5){background:#f5c518;animation-delay:.48s}#bootOverlay.lift .cv-dots i:nth-child(6){animation-delay:.6s}
+#bootOverlay.lift .cv-dots i:nth-child(2){background:var(--t-blue,#1d6bf3);animation-delay:.12s}#bootOverlay.lift .cv-dots i:nth-child(3){animation-delay:.24s}
+#bootOverlay.lift .cv-dots i:nth-child(4){background:color-mix(in srgb,var(--t-blue,#1d6bf3) 40%,#fff);animation-delay:.36s}#bootOverlay.lift .cv-dots i:nth-child(5){background:var(--t-blue,#1d6bf3);animation-delay:.48s}#bootOverlay.lift .cv-dots i:nth-child(6){animation-delay:.6s}
 #bootOverlay.lift.open{pointer-events:none}
 #bootOverlay.lift.open .cv{transform:translateY(-101%)}
 #bootOverlay.lift.open .cv-in{opacity:0;transform:translateY(-30px)}
