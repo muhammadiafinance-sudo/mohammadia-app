@@ -14132,4 +14132,63 @@ body.reveal #loginScreen .bk-top{animation-delay:.5s}body.reveal #loginScreen .b
   body.reveal *{animation:none!important}
 }
 </style>
+<style id="pageRevealCss">
+/* ===== Page reveal: blocks rise in one after another when a page opens from the menu ===== */
+@keyframes pgRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv-item{animation:pgRise .48s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--rv-d,0s)}
+@media (prefers-reduced-motion:reduce){.rv-item{animation:none!important}}
+</style>
+<script id="pageRevealJs">
+(function(){
+  var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function vis(e){return e&&e.offsetParent!==null&&e.getBoundingClientRect().height>0}
+  /* a block that is a row of cards (grid / flex with a few visible children) animates card by card */
+  function expand(el){
+    var kids=[].filter.call(el.children,vis);
+    var d=getComputedStyle(el).display;
+    if((d==='grid'||d==='flex')&&kids.length>=2&&kids.length<=14&&el.getBoundingClientRect().height<1400)return kids;
+    return [el];
+  }
+  function play(list){
+    if(RM||!list.length)return;
+    var items=[];list.forEach(function(e){if(vis(e))items.push(e)});
+    items=items.slice(0,16);
+    var clean=function(e){e.classList.remove('rv-item');e.style.removeProperty('--rv-d')};
+    (play.cur||[]).forEach(clean);play.cur=items;          // a quick second page clears the first one's animation
+    items.forEach(function(e,i){clean(e);void e.offsetWidth;e.style.setProperty('--rv-d',(i*0.045).toFixed(3)+'s');e.classList.add('rv-item')});
+    setTimeout(function(){items.forEach(clean)},items.length*45+700);
+  }
+  function revealPage(id){
+    var m=document.getElementById(id);if(!m)return;
+    var head=m.querySelector('.pg-head'),body=m.querySelector('.pg-body')||m.querySelector('.modalbox');
+    var list=[];if(head)list.push(head);
+    if(body){[].forEach.call(body.children,function(c){if(!vis(c))return;
+      /* go one level into single wrappers (e.g. the panel host) */
+      var x=c;while(x.children.length===1&&vis(x.children[0]))x=x.children[0];
+      if(x.children.length>1&&x.children.length<=14&&getComputedStyle(x).display!=='grid'&&getComputedStyle(x).display!=='flex'&&x.getBoundingClientRect().height>500){[].forEach.call(x.children,function(k){if(vis(k))list=list.concat(expand(k))})}
+      else list=list.concat(expand(x))})}
+    play(list);
+  }
+  function revealHome(){
+    var main=document.querySelector('.main');if(!main)return;
+    var list=[];var t=main.querySelector('.topbar');if(t)list.push(t);
+    main.querySelectorAll('.dash-cards .stat').forEach(function(e){list.push(e)});
+    ['.profit-card','#dxToday'].forEach(function(q){var e=main.querySelector(q);if(e)list.push(e)});
+    play(list);
+  }
+  window.pageReveal=revealPage;
+  /* Data Center opens without openActionModal */
+  var _od=window.openData;if(typeof _od==='function')window.openData=function(){var m=document.getElementById('dataModal'),was=m&&m.classList.contains('show');var r=_od.apply(this,arguments);if(!was&&m&&m.classList.contains('show'))requestAnimationFrame(function(){revealPage('dataModal')});return r};
+  var PAGES=(typeof PAGE_MODALS!=='undefined')?PAGE_MODALS:[];
+  var _o=window.openActionModal;
+  if(typeof _o==='function')window.openActionModal=function(id){
+    var m=document.getElementById(id),was=m&&m.classList.contains('show');
+    var r=_o.apply(this,arguments);
+    if(!was&&PAGES.indexOf(id)>-1)requestAnimationFrame(function(){revealPage(id)});
+    return r;
+  };
+  var _h=window.goHome;
+  if(typeof _h==='function')window.goHome=function(){var anyOpen=!!document.querySelector('.modal.fullpage.show');var r=_h.apply(this,arguments);if(anyOpen)setTimeout(revealHome,30);return r};
+})();
+</script>
 </body></html>
