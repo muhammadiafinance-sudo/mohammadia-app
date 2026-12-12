@@ -2983,8 +2983,7 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
     <button class="sb-item" data-page="dailyCashStatementModal" onclick="openDailyCashStatement()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span>Daily Cash Statement</span></button>
     <button class="sb-item" data-page="stockRegisterModal" onclick="openStockRegisterHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span>Latest Stock Register</span></button>
     <button class="sb-item" data-page="lowStockModal" onclick="openLowStockReport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><span>Low Stock Report</span><em class="sb-badge" id="navLowBadge"></em></button>
-    <button class="sb-item admin-only" data-page="customersModal" onclick="openCustomers()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M21.5 20c0-2.8-1.6-4.9-4-5.7"/></svg><span>Customers &amp; Due</span></button>
-    <button class="sb-item admin-only" data-page="biz:due" onclick="openBizPage('due')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 11h5M19.5 8.5v5"/></svg><span>Due &amp; Ledger</span></button>
+    <button class="sb-item admin-only" data-page="biz:due" onclick="openBizPage('due')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 11h5M19.5 8.5v5"/></svg><span>Customers &amp; Due</span></button>
     <button class="sb-item admin-only" data-page="biz:purchase" onclick="openBizPage('purchase')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Purchases</span></button>
     <div class="sb-group admin-only">Manage</div>
     <button class="sb-item admin-only" data-page="dataModal" onclick="openData()"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Data Center</span></button>
@@ -3366,7 +3365,6 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
   </section>
   <div class="fu-top"><div class="fu-top-h"><b>Highest dues</b><span id="fuTopSub"></span></div><div class="fu-tw"><table class="fu-t"><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Last due</th><th>Waiting</th><th class="r">Due</th></tr></thead><tbody id="fuTopBody"></tbody></table></div></div>
 </div></div>
-<div class="modal" id="customersModal" aria-hidden="true"><div class="modalbox wide-modal"><button class="close" onclick="closeActionModal('customersModal')" aria-label="Close">✕ Close</button><h2>Customers &amp; Due</h2><p class="hint">Who owes money, receive payments, add dues</p><div id="wsCust"></div></div></div>
 <div class="modal" id="settingsModal" aria-hidden="true"><div class="modalbox"><button class="close" onclick="closeActionModal('settingsModal')" aria-label="Close">✕ Close</button><h2>Settings</h2><p class="hint">Language and theme for this device.</p>
   <div class="gs">
     <div class="gs-sec">Appearance</div>
@@ -8241,7 +8239,7 @@ setupDraggableFab($('billAlertFab'));
    the area beside the sidebar. Only the Bill Alert (and small
    helper dialogs such as the barcode scanner) stay as popups.
    ============================================================ */
-var PAGE_MODALS=['customersModal','followupModal','productModal','salesModal','stockListModal','todaySalesModal','warrantyModal','salesHistoryModal','invoiceHistoryModal','lowStockModal','businessModal','paidHistoryModal','customerHistoryModal','dailyCashModal','dailyCashStatementModal','billAlertModal','stockRegisterModal','dataModal','pwModal','sessionsModal','reconModal','settingsModal'];
+var PAGE_MODALS=['followupModal','productModal','salesModal','stockListModal','todaySalesModal','warrantyModal','salesHistoryModal','invoiceHistoryModal','lowStockModal','businessModal','paidHistoryModal','customerHistoryModal','dailyCashModal','dailyCashStatementModal','billAlertModal','stockRegisterModal','dataModal','pwModal','sessionsModal','reconModal','settingsModal'];
 function closeOtherPages(keep){PAGE_MODALS.forEach(function(id){if(id===keep)return;var m=document.getElementById(id);if(m&&m.classList.contains('show')){m.classList.remove('show');m.setAttribute('aria-hidden','true')}});syncCashOpenClass()}
 function goHome(){
   closeSidebar();
@@ -10950,10 +10948,10 @@ function renderKpis(){
   var tc=todayCollected();
   var k=[
     ['red','coins','Total Due',M(due),nd+(nd===1?' customer owes':' customers owe')],
-    ['green','wallet','Total Advance',M(adv),'Held for customers'],
+    ['green','check','Total Advance',M(adv),'Held for customers'],
     ['blue','user-x','Customers With Due',String(nd),'of '+d.list.length+' customers'],
-    ['blue','users','Total Customers',String(d.list.length),d.list.filter(function(c){return !inactive(c)}).length+' active'],
-    ['purple','trend',"Today's Collection",M(tc.total),tc.total>0?('Cash '+M(tc.cash)+' · External '+M(tc.ext)):'No payments yet today']
+    ['purple','users','Total Customers',String(d.list.length),d.list.filter(function(c){return !inactive(c)}).length+' active'],
+    ['teal','clock',"Today's Collection",M(tc.total),tc.total>0?('Cash '+M(tc.cash)+' · External '+M(tc.ext)):'No payments yet today']
   ];
   $('cdKpis').innerHTML=k.map(function(x){return '<div class="cd-kpi '+x[0]+'"><span class="cd-kico">'+ic(x[1])+'</span><div><small>'+x[2]+'</small><b class="cd-num">'+x[3]+'</b><em>'+x[4]+'</em></div></div>'}).join('');
 }
@@ -12250,7 +12248,7 @@ var GROUPS=[
  ['Sell','sell',['salesModal','todaySalesModal','invoiceHistoryModal','salesHistoryModal']],
  ['Cash','cash',['dailyCashModal','reconModal','dailyCashStatementModal']],
  ['Stock','stock',['productModal','stockListModal','stockRegisterModal','lowStockModal']],
- ['Customers','cust',['customersModal','biz:due','followupModal','biz:purchase','warrantyModal','billAlertModal']],
+ ['Customers','cust',['biz:due','followupModal','biz:purchase','warrantyModal','billAlertModal']],
  ['Manage','manage',['dataModal','sessionsModal']]
 ];
 var CHEV='<svg class="sbg-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -12356,7 +12354,7 @@ function badge(page,id,n,cls){
 function badges(){
   try{
     var due=0;if(typeof custList==='function')custList().forEach(function(c){if((+c.net||0)>0.009)due++});
-    badge('customersModal','navDueBadge',due,'amber');
+    badge('biz:due','navDueBadge',due,'amber');
   }catch(e){}
   try{var ti=$('todayInvoices');var n=parseInt(ti&&ti.textContent,10)||0;badge('todaySalesModal','navTodayBadge',n,'blue')}catch(e){}
   try{var u=$('sbUserTxt'),r=$('sessionRolePill');if(u&&r)u.textContent=''}catch(e){}
@@ -14194,6 +14192,64 @@ body.reveal #loginScreen .bk-top{animation-delay:.5s}body.reveal #loginScreen .b
   if(typeof _h==='function')window.goHome=function(){var anyOpen=!!document.querySelector('.modal.fullpage.show');var r=_h.apply(this,arguments);if(anyOpen)setTimeout(revealHome,30);return r};
 })();
 </script>
+<style id="cdSkin">
+/* ===== Customers & Due — skin (bright KPI cards, blue table header, pill filters) ===== */
+#cdRoot .cd-kpis{order:-1}
+#cdRoot .cd-kpi,#cdLed .cd-sum .cd-kpi{padding:18px 18px;gap:14px;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+#cdRoot .cd-kpi .cd-kico,#cdLed .cd-sum .cd-kpi .cd-kico{width:50px;height:50px;border-radius:50%;color:#fff!important}
+#cdRoot .cd-kpi .cd-kico svg,#cdLed .cd-sum .cd-kpi .cd-kico svg{width:24px;height:24px}
+#cdRoot .cd-kpi small,#cdLed .cd-sum .cd-kpi small{color:#334155;font-size:11.5px}
+#cdRoot .cd-kpi b{font-size:25px;font-weight:800}
+#cdLed .cd-sum .cd-kpi b{font-size:22px;font-weight:800}
+#cdRoot .cd-kpi em{color:#475569}
+.cd-x .cd-kpi.red{background:#FFF1F0;border-color:#F9D2CE}.cd-x .cd-kpi.red .cd-kico{background:#E5372B}
+.cd-x .cd-kpi.green{background:#EEFAF2;border-color:#C8EBD4}.cd-x .cd-kpi.green .cd-kico{background:#16A34A}
+.cd-x .cd-kpi.blue{background:#EEF4FF;border-color:#CFDDFB}.cd-x .cd-kpi.blue .cd-kico{background:#2563EB}.cd-x .cd-kpi.blue b{color:#0F2C6B}
+.cd-x .cd-kpi.purple{background:#F5F1FF;border-color:#E0D5FB}.cd-x .cd-kpi.purple .cd-kico{background:#7C3AED}.cd-x .cd-kpi.purple b{color:#3B1D7A}
+.cd-x .cd-kpi.teal{background:#ECFBF5;border-color:#C5EEDD}.cd-x .cd-kpi.teal .cd-kico{background:#0F9F6E}.cd-x .cd-kpi.teal b{color:#065F46}
+/* filter pills */
+#cdRoot .cd-seg{background:transparent;border:0;padding:0;gap:8px}
+#cdRoot .cd-seg button{height:38px;padding:0 16px!important;border:1px solid var(--cd-line);background:var(--cd-card);border-radius:12px;font-weight:600;color:var(--cd-ink);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+#cdRoot .cd-seg button:hover{border-color:var(--t-blue,#1d6bf3)}
+#cdRoot .cd-seg button.on,#cdRoot .cd-seg button.on.red,#cdRoot .cd-seg button.on.grn,#cdRoot .cd-seg button.on.gry{background:var(--t-blue,#1d6bf3);border-color:var(--t-blue,#1d6bf3);color:#fff}
+#cdRoot .cd-bar .cd-btn.sm{height:38px;border-radius:12px}
+/* tables: solid blue header */
+#cdRoot .cd-card,#cdLed .cd-card{border-radius:14px;overflow:hidden}
+#cdRoot .cd-tbl thead th,#cdLed .cd-tbl thead th{background:var(--t-blue,#1d6bf3)!important;color:#fff!important;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700;padding:12px 14px;border:0!important}
+#cdRoot .cd-tbl thead th.sortable:hover,#cdLed .cd-tbl thead th.sortable:hover{color:#fff;background:color-mix(in srgb,var(--t-blue,#1d6bf3) 88%,#000)!important}
+#cdRoot .cd-tbl thead th .ar,#cdLed .cd-tbl thead th .ar{opacity:.9}
+#cdRoot .cd-tbl thead input[type=checkbox]{accent-color:#fff}
+#cdRoot .cd-tbl tbody tr:hover td,#cdLed .cd-tbl tbody tr:hover td{background:color-mix(in srgb,var(--t-blue,#1d6bf3) 5%,transparent)}
+@container cdl (min-width:641px){#cdRoot .cd-tbl tbody tr:nth-child(even) td{background:rgba(148,163,184,.05)}}
+/* profile */
+#customerHistoryModal .ch-title{font-size:20px;font-weight:800;color:var(--cd-ink,#0f172a);margin:0 auto 0 14px;letter-spacing:-.01em}
+#customerHistoryModal .ch-print{height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--t-blue,#1d6bf3);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 4px 12px -4px color-mix(in srgb,var(--t-blue,#1d6bf3) 60%,transparent);margin-right:8px}
+#customerHistoryModal .ch-print svg{width:17px;height:17px}
+#cdLed .cd-prof{border-radius:16px}
+#cdLed .cd-pbal.adv,#cdLed .cd-pbal.clr{border-radius:14px}
+#cdLed .cd-tabs{border-bottom:0;gap:6px;padding:4px 0}
+#cdLed .cd-tabs button{height:38px;border-radius:10px;border-bottom:0;margin:0}
+#cdLed .cd-tabs button.on{background:var(--t-blue,#1d6bf3);color:#fff}
+#cdLed .cd-tabs button.on i{background:rgba(255,255,255,.25);color:#fff}
+#cdLed .cd-tabs button:not(.on):hover{background:var(--cd-soft)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cd-x .cd-kpi.red,:root:not([data-theme=light]) .cd-x .cd-kpi.green,:root:not([data-theme=light]) .cd-x .cd-kpi.blue,:root:not([data-theme=light]) .cd-x .cd-kpi.purple,:root:not([data-theme=light]) .cd-x .cd-kpi.teal{background:var(--cd-card);border-color:var(--cd-line)}}
+html[data-theme=dark] .cd-x .cd-kpi.red,html[data-theme=dark] .cd-x .cd-kpi.green,html[data-theme=dark] .cd-x .cd-kpi.blue,html[data-theme=dark] .cd-x .cd-kpi.purple,html[data-theme=dark] .cd-x .cd-kpi.teal{background:var(--cd-card);border-color:var(--cd-line)}
+html[data-theme=dark] .cd-x .cd-kpi b{color:inherit}
+@container cdl (max-width:640px){#cdRoot .cd-kpi{padding:12px;gap:10px}#cdRoot .cd-kpi .cd-kico{width:36px;height:36px}#cdRoot .cd-kpi .cd-kico svg{width:18px;height:18px}#cdRoot .cd-kpi b{font-size:18px}#cdRoot .cd-kpi small{font-size:10.5px}#cdRoot .cd-seg{gap:6px}#cdRoot .cd-seg button{height:34px;padding:0 11px!important;font-size:12.5px}}
+@media(max-width:640px){#cdLed .cd-sum .cd-kpi{padding:12px;gap:10px}#cdLed .cd-sum .cd-kpi .cd-kico{width:36px;height:36px}#cdLed .cd-sum .cd-kpi b{font-size:17px}#customerHistoryModal .ch-title{font-size:16px;margin-left:8px}#customerHistoryModal .ch-print{height:36px;padding:0 14px}}
+</style>
+<script id="cdSkinJs">
+(function(){
+  var head=document.querySelector('#customerHistoryModal .pg-head');if(!head||head.querySelector('.ch-title'))return;
+  var t=document.createElement('span');t.className='ch-title';t.textContent='Customer Details';
+  var back=head.querySelector('.close');if(back&&back.nextSibling)head.insertBefore(t,back.nextSibling);else head.appendChild(t);
+  var p=document.createElement('button');p.type='button';p.className='ch-print';
+  p.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print';
+  p.onclick=function(){var b=document.getElementById('cdPrintBtn');if(b)b.click()};
+  var more=[].slice.call(head.children).filter(function(x){return x!==back&&x!==t&&x.tagName==='BUTTON'}).pop();
+  if(more)head.insertBefore(p,more);else head.appendChild(p);
+})();
+</script>
 <style id="wsCss">
 /* =====================================================================
    WORKSPACE DESIGN SYSTEM (Linear / Stripe / Attio inspired)
@@ -14366,193 +14422,6 @@ body.reveal #loginScreen .bk-top{animation-delay:.5s}body.reveal #loginScreen .b
 html[data-theme="dark"] .ws-card,html[data-theme="dark"] .ws-kpi,html[data-theme="dark"] .ws-sheet,html[data-theme="dark"] .ws-menu,html[data-theme="dark"] .ws-cmdk{background:#161b22;border-color:#30363d;color:#e6edf3}
 
 </style>
-<style id="cduCss">
-/* ===== Customers & Due — simple one-page system ===== */
-#sidebar .sb-item[data-page="biz:due"],#sidebar .sb-item[data-page="followupModal"]{display:none!important}
-.cdu{max-width:1100px;margin:0 auto}
-.cdu-sum{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px;margin:0 0 16px;align-items:stretch}
-.cdu-sum>div{background:var(--ws-surface);border:1px solid var(--ws-line);border-radius:var(--ws-r2);padding:16px 18px;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.cdu-sum small{font-size:13px;color:var(--ws-mute);font-weight:500}
-.cdu-sum b{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
-.cdu-sum .big{background:linear-gradient(135deg,#fff 0%,#FEF2F2 100%);border-color:#FECACA}
-.cdu-sum .big b{font-size:32px;color:#B91C1C}
-.cdu-sum .big span{font-size:13px;color:var(--ws-ink2);margin-top:2px}
-.cdu-sum .acts{background:transparent;border:0;padding:0;gap:8px}
-.cdu-sum .acts .ws-btn{height:44px;justify-content:center;font-size:14px}
-.cdu-due-btn{background:#DC2626!important;color:#fff!important;border-color:#DC2626!important}
-.cdu-due-btn:hover{background:#B91C1C!important}
-.cdu .pos,.cdu-sh .pos,.cdu-dlg .pos{color:#047857}.cdu .neg,.cdu-sh .neg{color:#B91C1C}.cdu .clr{color:var(--ws-mute)}
-.cdu-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
-.cdu-bar .ws-search{flex:1 1 260px;max-width:none}
-.cdu-bar .ws-search input{height:42px!important;font-size:14.5px!important}
-.cdu-seg{display:inline-flex;background:#EEF2F6;border-radius:10px;padding:3px;gap:2px}
-.cdu-seg button{height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--ws-ink2);font:600 13.5px 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:none;white-space:nowrap}
-.cdu-seg button em{font-style:normal;font-size:12px;color:var(--ws-mute);margin-left:2px}
-.cdu-seg button.on{background:#fff;color:var(--ws-ink);box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 1px var(--ws-line)}
-.cdu-sort{height:42px!important;min-height:0!important;padding:0 32px 0 12px!important;border:1px solid var(--ws-line)!important;border-radius:10px!important;background-color:#fff!important;font:500 13.5px 'Inter',system-ui,sans-serif!important;color:var(--ws-ink2)!important;width:auto!important;box-shadow:none!important}
-.cdu-list{overflow:hidden}
-.cdu-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--ws-line2);cursor:pointer;transition:background .12s}
-.cdu-row:first-child{border-top:0}
-.cdu-row:hover{background:#F8FAFC}.cdu-row.open{background:color-mix(in srgb,var(--ws-acc) 7%,#fff)}
-.cdu-row:focus-visible{outline:2px solid var(--ws-acc);outline-offset:-2px}
-.cdu-row .ws-av{width:40px;height:40px;border-radius:12px;font-size:14px}
-.cdu-row .who{min-width:0}
-.cdu-row .who b{display:block;font-size:15px;font-weight:600;color:var(--ws-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdu-row .who small{display:block;font-size:12.5px;color:var(--ws-mute);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdu-row .who .late{color:#B45309;font-weight:600}
-.cdu-row .amt{text-align:right;min-width:96px}
-.cdu-row .amt b{display:block;font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums}
-.cdu-row .amt small{display:block;font-size:11.5px;color:var(--ws-mute);text-transform:uppercase;letter-spacing:.04em}
-.cdu-row .go{display:flex;align-items:center;gap:4px}
-.cdu-recv{height:36px;padding:0 16px;border:0;border-radius:9px;background:#059669;color:#fff;font:600 13.5px 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:none}
-.cdu-recv:hover{background:#047857}
-.cdu-recv.ghost{background:#fff;color:#047857;box-shadow:inset 0 0 0 1px #A7F3D0}
-.cdu-recv.ghost:hover{background:#ECFDF5}
-.cdu-row.sk{cursor:default}
-/* drawer */
-.cdu-bal{border-radius:14px;padding:16px 18px;margin:0 0 12px;display:flex;flex-direction:column}
-.cdu-bal small{font-size:13px;font-weight:500}
-.cdu-bal b{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.cdu-bal span{font-size:12.5px;opacity:.85}
-.cdu-bal.owe{background:#FEF2F2;color:#991B1B}.cdu-bal.adv{background:#ECFDF5;color:#065F46}.cdu-bal.clr{background:#F1F5F9;color:#334155}
-.cdu-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 6px}
-.cdu-acts .ws-btn{height:42px;justify-content:center;font-size:14px;text-decoration:none}
-.cdu-led{list-style:none;margin:0;padding:0;border:1px solid var(--ws-line);border-radius:12px;overflow:hidden}
-.cdu-led li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--ws-line2)}
-.cdu-led li:first-child{border-top:0}
-.cdu-led .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:14px}
-.cdu-led .ic.g{background:#FEF2F2;color:#B91C1C}.cdu-led .ic.r{background:#ECFDF5;color:#047857}
-.cdu-led .d{min-width:0}.cdu-led .d b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdu-led .d small{display:block;font-size:12px;color:var(--ws-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdu-led .a{text-align:right}.cdu-led .a b{display:block;font-size:14px;font-variant-numeric:tabular-nums}.cdu-led .a small{display:block;font-size:11.5px;color:var(--ws-mute);font-variant-numeric:tabular-nums}
-.cdu-more{width:100%;justify-content:center;margin-top:8px}
-.cdu-none{padding:22px;text-align:center;color:var(--ws-mute);border:1px dashed var(--ws-line);border-radius:12px;font-size:13.5px}
-.cdu-det{margin-top:14px;border:1px solid var(--ws-line);border-radius:12px;overflow:hidden}
-.cdu-det-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;background:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:none;color:var(--ws-ink)}
-.cdu-det-h span{font-weight:600;font-size:13.5px}.cdu-det-h small{color:var(--ws-mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdu-det-h i{font-style:normal;font-size:18px;color:var(--ws-mute)}
-.cdu-det.open .cdu-det-h{border-bottom:1px solid var(--ws-line2)}
-.cdu-det .ws-fields{padding:8px 14px}.cdu-det .ws-save{padding:0 14px 12px;margin:0}
-/* dialog */
-.cdu-dlg-sh{position:fixed;inset:0;z-index:100060;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .16s}
-.cdu-dlg-sh.show{opacity:1}
-.cdu-dlg{width:min(440px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px -12px rgba(15,23,42,.35);padding:18px 20px 16px;display:flex;flex-direction:column;transform:translateY(8px) scale(.98);transition:transform .18s cubic-bezier(.2,.8,.2,1);max-height:calc(100vh - 32px);overflow:auto}
-.cdu-dlg-sh.show .cdu-dlg{transform:none}
-.cdu-dlg .hd{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:12px}
-.cdu-dlg .hd .ws-av{width:40px;height:40px;border-radius:12px}
-.cdu-dlg h3{margin:0;font-size:17px;font-weight:700;color:var(--ws-ink)}.cdu-dlg .hd p{margin:0;font-size:13px;color:var(--ws-mute)}
-.cdu-dlg .owes{border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:6px}
-.cdu-dlg .owes.owe{background:#FEF2F2;color:#991B1B}.cdu-dlg .owes.adv{background:#ECFDF5;color:#065F46}.cdu-dlg .owes.clr{background:#F1F5F9;color:#334155}
-.cdu-dlg .fl{font-size:13px;font-weight:600;color:var(--ws-ink2);margin:12px 0 6px}
-.cdu-dlg .fl i,.cdu-dlg .ck i{font-weight:400;color:var(--ws-mute);font-style:normal}
-.cdu-dlg input[name=note],.cdu-dlg input[name=cust]{width:100%;height:42px;min-height:0;padding:0 12px!important;border:1px solid var(--ws-line)!important;border-radius:10px!important;font:14.5px 'Inter',system-ui,sans-serif!important;background:#fff!important;box-shadow:none!important;color:var(--ws-ink)!important}
-.cdu-dlg .amtrow{display:flex;align-items:center;gap:8px;border:1px solid var(--ws-line);border-radius:12px;padding:0 6px 0 14px;height:56px}
-.cdu-dlg .amtrow:focus-within,.cdu-dlg input:focus{border-color:var(--ws-acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ws-acc) 15%,transparent)!important}
-.cdu-dlg .amtrow span{font-size:22px;color:var(--ws-mute)}
-.cdu-dlg .amtrow input{flex:1;min-width:0;height:100%;border:0!important;outline:0;font:700 24px 'Inter',system-ui,sans-serif!important;background:transparent!important;box-shadow:none!important;padding:0!important;color:var(--ws-ink)!important}
-.cdu-dlg .amtrow:focus-within input{box-shadow:none!important}
-.cdu-dlg .chip{height:36px;padding:0 12px;border:0;border-radius:9px;background:#ECFDF5;color:#047857;font:600 13px 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:none;white-space:nowrap}
-.cdu-dlg .hint{font-size:12.5px;color:var(--ws-mute);margin:6px 2px 0;min-height:16px}
-.cdu-dlg .ck{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:12px;cursor:pointer;color:var(--ws-ink2)}
-.cdu-dlg .ck input{width:18px;height:18px;min-height:0;margin:1px 0 0;flex:none;accent-color:#059669}
-.cdu-dlg .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.cdu-dlg .ft .big{height:44px;padding:0 20px;font-size:14.5px}
-.ws-btn.recv-solid{background:#059669;color:#fff;border-color:#059669}.ws-btn.recv-solid:hover{background:#047857}
-.ws-btn.danger-solid{background:#DC2626;color:#fff;border-color:#DC2626}.ws-btn.danger-solid:hover{background:#B91C1C}
-@media(max-width:900px){.cdu-sum{grid-template-columns:1fr 1fr}.cdu-sum .big{grid-column:1/-1}.cdu-sum .acts{grid-column:1/-1;flex-direction:row}.cdu-sum .acts .ws-btn{flex:1}}
-@media(max-width:700px){
-  #customersModal .ap-ttl p.hint{display:none}
-  body:has(.cdu-dlg-sh) .ws-toasts{top:12px;bottom:auto}
-  .cdu-sum{gap:8px}.cdu-sum>div{padding:12px 14px}.cdu-sum .big b{font-size:28px}.cdu-sum b{font-size:18px}
-  .cdu-bar{gap:8px}.cdu-seg{width:100%}.cdu-seg button{flex:1;padding:0 6px;font-size:13px}.cdu-sort{width:100%!important}
-  .cdu-row{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:12px}
-  .cdu-row .go{grid-column:2/-1;justify-content:flex-end}.cdu-row .go .cdu-recv{flex:1;height:38px}
-  .cdu-row .go .cdu-recv.ghost{flex:0 0 auto}
-  .cdu-row .amt{min-width:0}
-  .cdu-dlg-sh{align-items:flex-end;padding:0}
-  .cdu-dlg{width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;transform:translateY(30px)}
-  .cdu-dlg .ft .ws-btn{flex:1;justify-content:center}
-}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cdu-sum .big{background:var(--ws-surface)}}
-</style>
-<style id="cdpCss">
-/* ===== Customer full profile ===== */
-.cdp{max-width:1180px}
-.cdp-top{display:flex;align-items:center;gap:8px;margin:0 0 14px}
-.cdp-top .ws-btn{height:38px}
-.cdp-hero{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--ws-surface);border:1px solid var(--ws-line);border-radius:16px;padding:20px 22px;margin:0 0 12px}
-.cdp-hero .ws-av{width:64px;height:64px;border-radius:18px;font-size:22px}
-.cdp-hero h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--ws-ink);line-height:1.2;word-break:break-word}
-.cdp-hero .tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
-.cdp-hero .mt{margin-top:8px;font-size:13.5px;color:var(--ws-ink2);display:flex;flex-wrap:wrap;gap:4px 8px}
-.cdp-hero .mt em{font-style:normal;color:var(--ws-mute2)}
-.cdp-bal{border-radius:14px;padding:14px 20px;min-width:220px;text-align:right}
-.cdp-bal small{display:block;font-size:13px;font-weight:600}
-.cdp-bal b{display:block;font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
-.cdp-bal span{display:block;font-size:12.5px;opacity:.85;min-height:16px}
-.cdp-bal.owe{background:#FEF2F2;color:#991B1B}.cdp-bal.adv{background:#ECFDF5;color:#065F46}.cdp-bal.clr{background:#F1F5F9;color:#334155}
-.cdp-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.cdp-acts .ws-btn{height:44px;padding:0 18px;font-size:14px;text-decoration:none}
-.cdp-acts .cdp-due{color:#B91C1C;border-color:#FECACA}.cdp-acts .cdp-due:hover{background:#FEF2F2}
-.cdp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 12px}
-.cdp-stats>div{background:var(--ws-surface);border:1px solid var(--ws-line);border-radius:14px;padding:14px 16px;min-width:0}
-.cdp-stats small{display:block;font-size:12.5px;color:var(--ws-mute);font-weight:500}
-.cdp-stats b{display:block;font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-.cdp-stats span{display:block;font-size:12px;color:var(--ws-mute)}
-.cdp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-@media(min-width:1400px){.cdp-grid{grid-template-columns:minmax(0,1fr) 340px}}
-.cdp-hist{container-type:inline-size}
-.cdp-grid aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;min-width:0;align-items:start}
-@media(min-width:1400px){.cdp-grid aside{grid-template-columns:1fr}}
-.cdp-card{background:var(--ws-surface);border:1px solid var(--ws-line);border-radius:16px;padding:16px;min-width:0}
-.cdp-ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
-.cdp-ch h3{margin:0;font-size:15.5px;font-weight:700;color:var(--ws-ink)}
-.cdp-ch>b{font-size:15px}
-.cdu-seg.sm button{height:30px;padding:0 12px;font-size:12.5px}
-.cdp-led{border:1px solid var(--ws-line);border-radius:12px;overflow:hidden}
-.cdp-lh,.cdp-lr{display:grid;grid-template-columns:96px minmax(0,1fr) 100px 100px 108px;gap:10px;align-items:center;padding:10px 14px}
-.cdp-lh{background:#F8FAFC;font-size:11.5px;font-weight:600;color:var(--ws-mute);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--ws-line)}
-.cdp-lr{border-top:1px solid var(--ws-line2);font-size:13.5px}
-.cdp-lr:nth-child(2){border-top:0}
-.cdp-lr:hover{background:#F8FAFC}
-.cdp-led .r{text-align:right;font-variant-numeric:tabular-nums}
-.cdp-lr .dt{color:var(--ws-ink2);font-size:13px}
-.cdp-lr .ds{display:flex;gap:10px;align-items:center;min-width:0}
-.cdp-lr .ds i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
-.cdp-lr .ds i.g{background:#FEF2F2;color:#B91C1C}.cdp-lr .ds i.r{background:#ECFDF5;color:#047857}
-.cdp-lr .ds>span{min-width:0}.cdp-lr .ds b{display:block;font-weight:600;color:var(--ws-ink)}
-.cdp-lr .ds small{display:block;font-size:12px;color:var(--ws-mute);line-height:1.35}
-.cdp-lr .neg{color:#B91C1C;font-weight:600}.cdp-lr .pos{color:#047857;font-weight:600}.cdp-lr .bl{font-weight:600;color:var(--ws-ink)}
-.cdp-open{list-style:none;margin:0;padding:0;border:1px solid var(--ws-line);border-radius:12px;overflow:hidden}
-.cdp-open li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--ws-line2)}
-.cdp-open li:first-child{border-top:0}
-.cdp-open li>div{min-width:0}.cdp-open li>div b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cdp-open small{display:block;font-size:12px;color:var(--ws-mute)}.cdp-open .late{color:#B45309;font-weight:600}
-.cdp-open li>b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.cdp .ws-fields{grid-template-columns:76px 1fr}
-.cdp .ws-fields input,.cdp .ws-fields select,.cdp .ws-fields textarea{border-color:var(--ws-line2)!important;background:#F8FAFC!important}
-.cdp .ws-fields input:focus,.cdp .ws-fields select:focus,.cdp .ws-fields textarea:focus{background:#fff!important;border-color:var(--ws-acc)!important}
-.cdp .ws-fields{gap:8px 10px}
-.cdp .ws-save{margin-top:10px}
-@media(max-width:1100px){.cdp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container (max-width:620px){.cdp-lh{display:none}.cdp-lr{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px}.cdp-lr:nth-child(2){border-top:1px solid var(--ws-line2)}.cdp-lr .dt{grid-column:1/-1;order:-1;font-size:11.5px;color:var(--ws-mute)}.cdp-lr .ds{grid-column:1;grid-row:2/4}.cdp-lr .neg:empty,.cdp-lr .pos:empty{display:none}.cdp-lr .bl{font-size:11.5px;color:var(--ws-mute);font-weight:500}.cdp-lr .bl::before{content:'Bal '}}
-@media(max-width:820px){.cdp-hero{grid-template-columns:56px minmax(0,1fr)}.cdp-hero .ws-av{width:56px;height:56px}.cdp-bal{grid-column:1/-1;text-align:left;min-width:0}}
-@media(max-width:700px){
-  .cdp-hero{padding:16px;gap:12px}.cdp-hero h2{font-size:20px}.cdp-bal b{font-size:28px}
-  .cdp-acts{display:grid;grid-template-columns:1fr 1fr}.cdp-acts .ws-btn{justify-content:center;padding:0 10px}
-  .cdp-stats{gap:8px}.cdp-stats>div{padding:12px}.cdp-stats b{font-size:17px}
-  .cdp-card{padding:12px}
-  .cdp-lh{display:none}
-  .cdp-lr{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px}
-  .cdp-lr:nth-child(2){border-top:1px solid var(--ws-line2)}.cdp-lr:first-of-type{border-top:0}
-  .cdp-lr .dt{grid-column:1/-1;order:-1;font-size:11.5px;color:var(--ws-mute)}
-  .cdp-lr .ds{grid-column:1;grid-row:2/4}
-  .cdp-lr .neg:empty,.cdp-lr .pos:empty{display:none}
-  .cdp-lr .bl{font-size:11.5px;color:var(--ws-mute);font-weight:500}
-  .cdp-lr .bl::before{content:'Bal '}
-  .cdp .ws-fields{grid-template-columns:1fr}
-}
-</style>
 <script id="wsJs">
 (function(){
 "use strict";
@@ -14708,263 +14577,14 @@ document.addEventListener('click',function(e){
 WS.mountTools=mountTools;
 mountTools();setTimeout(mountTools,600);setTimeout(mountTools,2500);
 
-/* =====================================================================
-   CUSTOMERS & DUE — one simple page
-   who owes money → Receive · tap a customer → ledger, Receive / Add due / Call
-   (every change goes through the existing queue: dueEnqueue / dueReceiveNow,
-    so Daily Cash, sync and Customer Permissions stay exactly the same)
-   ===================================================================== */
-var CS={q:'',st:'owe',sort:'big',limit:120,openKey:null,view:'list',hf:'all',ledAll:false};
-var PAL=['#2563eb','#7c3aed','#db2777','#ea580c','#059669','#0891b2','#4f46e5','#ca8a04','#dc2626','#0d9488'];
-function col(k){var h=0;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
-function ini(n){var p=String(n||'?').trim().split(/\s+/);return ((p[0]||'?').charAt(0)+(p[1]?p[1].charAt(0):'')).toUpperCase()}
-function days(ts){return ts?Math.max(0,Math.floor((Date.now()-ts)/864e5)):0}
-function ago(ts){if(!ts)return '—';var d=days(ts);if(d===0)return 'today';if(d===1)return 'yesterday';if(d<30)return d+' days ago';if(d<365)return Math.floor(d/30)+' months ago';return Math.floor(d/365)+' years ago'}
-function fdate(ts){var d=new Date(ts);return isNaN(d)?'—':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
-function perm(k){try{var p=(db&&db.cdPerms)||{};return p[k]!==false}catch(e){return true}}
-function ready(){return typeof cloudReady==='undefined'||!!cloudReady}
-function r2(n){return Math.round((+n||0)*100)/100}
-var GRP=[['regular','Regular'],['wholesale','Wholesale'],['retail','Retail'],['vip','VIP']];
-function model(){
-  var names=[];try{names=khataNames(true)}catch(e){}
-  var reg=new Map();try{reg=custRegMap()}catch(e){}
-  var dueM=(typeof _khDue!=='undefined'&&_khDue)||new Map(),jm=(typeof _khJoma!=='undefined'&&_khJoma)||new Map();
-  var old=new Map();try{dueItems().forEach(function(it){var k=khKey(it.customer),t=+it.date||0;if(t&&(+it.due||0)>0&&(!old.has(k)||t<old.get(k)))old.set(k,t)})}catch(e){}
-  return names.map(function(n){
-    var c=reg.get(n.key)||{},due=+dueM.get(n.key)||0,adv=+jm.get(n.key)||0,net=r2(due-adv);
-    return {key:n.key,name:c.name||n.name,phone:c.phone||'',address:c.address||'',note:c.note||'',group:c.group||'regular',id:c.id||'',due:due,adv:adv,net:net,
-      last:Math.max(+n.last||0,+(c.updatedAt||0)),since:old.get(n.key)||0,st:net>0.009?'owe':net<-0.009?'adv':'clr'};
-  });
-}
-function find(key){return model().find(function(c){return c.key===key})}
-function collectedToday(){var s=0,t0=new Date();t0.setHours(0,0,0,0);t0=+t0;try{paidHistoryItems().forEach(function(p){if(p&&p.amount>0&&p.ts>=t0)s+=p.amount})}catch(e){}
-  try{(db.manualJoma||[]).forEach(function(x){if(x&&x.src!=='excess'&&(+x.at||0)>=t0)s+=+x.amount||0})}catch(e){}return s}
-function list(all){
-  var q=CS.q.trim().toLowerCase(),out=all.filter(function(c){return (CS.st==='all'||c.st===CS.st)&&(!q||(c.name+' '+c.phone+' '+c.address).toLowerCase().indexOf(q)>-1)});
-  var s=CS.st==='all'&&CS.sort==='big'?'recent':CS.sort;
-  out.sort(function(a,b){
-    if(s==='name')return a.name.localeCompare(b.name);
-    if(s==='old')return (a.since||9e15)-(b.since||9e15);
-    if(s==='recent')return (b.last||0)-(a.last||0);
-    return CS.st==='adv'?(a.net-b.net):(b.net-a.net)});
-  return out;
-}
-function balHtml(c){return c.net>0.009?'<b class="neg">'+M(c.net)+'</b><small>owes</small>':c.net<-0.009?'<b class="pos">'+M(-c.net)+'</b><small>advance</small>':'<b class="clr">Clear</b><small>&nbsp;</small>'}
-function sinceHtml(c){if(c.st!=='owe'||!c.since)return 'Last activity '+ago(c.last);var d=days(c.since);return '<span class="'+(d>30?'late':'')+'">Due for '+(d===0?'less than a day':d===1?'1 day':d+' days')+'</span>'}
-function render(){
-  var host=$('wsCust');if(!host)return;
-  var m=$('customersModal');if(m&&!m.classList.contains('show')&&host.childElementCount)return;
-  if(CS.view==='profile'&&renderProfile(host))return;
-  var all=model(),rows=list(all),cnt={owe:0,adv:0,clr:0,all:all.length},toC=0,adv=0;
-  all.forEach(function(c){cnt[c.st]++;if(c.net>0)toC+=c.net;else adv+=-c.net});
-  var sum=!ready()?'<div class="cdu-sum"><div class="big"><span class="ws-sk" style="width:90px"></span><span class="ws-sk" style="width:160px;height:28px;margin-top:8px"></span></div></div>'
-    :'<div class="cdu-sum"><div class="big"><small>To collect</small><b>'+M(toC)+'</b><span>'+cnt.owe+' customer'+(cnt.owe===1?' owes':'s owe')+' money</span></div>'
-    +'<div class="mini"><small>Collected today</small><b class="pos">'+M(collectedToday())+'</b></div>'
-    +'<div class="mini"><small>Advance held</small><b>'+M(adv)+'</b></div>'
-    +'<div class="acts"><button type="button" class="ws-btn cdu-due-btn" data-act="addDue">'+SV.plus+'Add due</button><button type="button" class="ws-btn" data-act="new">'+SV.users+'New customer</button></div></div>';
-  var seg=[['owe','Owes money'],['adv','Advance'],['all','All customers']].map(function(p){return '<button type="button" class="'+(CS.st===p[0]?'on':'')+'" data-st="'+p[0]+'">'+p[1]+' <em>'+cnt[p[0]]+'</em></button>'}).join('');
-  var sorts=CS.st==='owe'?[['big','Biggest due first'],['old','Oldest due first'],['name','Name A–Z'],['recent','Recent activity']]:[['big',CS.st==='adv'?'Biggest advance first':'Recent activity'],['name','Name A–Z'],['recent','Recent activity']];
-  var body;
-  if(!ready())body=Array.from({length:6}).map(function(){return '<div class="cdu-row sk"><span class="ws-sk" style="width:40px;height:40px;border-radius:12px"></span><div class="who"><span class="ws-sk" style="width:140px"></span><span class="ws-sk" style="width:90px;margin-top:6px"></span></div><span class="ws-sk" style="width:80px;height:20px"></span></div>'}).join('');
-  else if(!all.length)body='<div class="ws-empty"><div class="ic">'+SV.users+'</div><h4>No customers yet</h4><p>Customers appear here when you sell on due, add a bill, or add a due by hand.</p><button type="button" class="ws-btn pri" data-act="addDue">'+SV.plus+'Add due</button></div>';
-  else if(!rows.length)body='<div class="ws-empty"><div class="ic">'+(CS.q?SV.search:'✓')+'</div><h4>'+(CS.q?'No customer found':CS.st==='owe'?'Nobody owes money':'No customer with advance')+'</h4><p>'+(CS.q?'Check the spelling or search by phone number.':'All dues are collected.')+'</p>'+(CS.q?'<button type="button" class="ws-btn" data-act="clear">Clear search</button>':'')+'</div>';
-  else body=rows.slice(0,CS.limit).map(function(c){
-    return '<div class="cdu-row'+(CS.openKey===c.key?' open':'')+'" data-k="'+E(c.key)+'" tabindex="0" role="button" aria-label="Open '+E(c.name)+'">'
-      +'<span class="ws-av" style="--c:'+col(c.key)+'">'+E(ini(c.name))+'</span>'
-      +'<div class="who"><b data-no-i18n>'+E(c.name)+'</b><small>'+(c.phone?'<span data-no-i18n>'+E(c.phone)+'</span> · ':'')+sinceHtml(c)+'</small></div>'
-      +'<div class="amt">'+balHtml(c)+'</div>'
-      +'<div class="go">'+(c.st==='owe'?'<button type="button" class="cdu-recv" data-act="recv">Receive</button>':'<button type="button" class="cdu-recv ghost" data-act="recv">Receive</button>')
-      +'<button type="button" class="ws-dots" data-menu aria-label="More actions">'+SV.dots+'</button></div></div>'}).join('');
-  var more=rows.length>CS.limit?'<button type="button" class="ws-btn" data-act="more">Show more ('+(rows.length-CS.limit)+')</button>':'';
-  host.innerHTML='<div class="ws cdu">'+sum
-    +'<div class="cdu-bar"><div class="ws-search">'+SV.search+'<input type="search" id="wsCustQ" placeholder="Search name or phone…" value="'+E(CS.q)+'" autocomplete="off"></div>'
-    +'<div class="cdu-seg" role="tablist">'+seg+'</div>'
-    +'<select class="cdu-sort" id="wsCustSort" aria-label="Sort">'+sorts.map(function(o){return '<option value="'+o[0]+'"'+(CS.sort===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></div>'
-    +'<div class="ws-card cdu-list">'+body+(more?'<div class="ws-foot"><span>'+rows.length+' customers</span>'+more+'</div>':'')+'</div></div>';
-}
-
-/* ---------- small dialog (centre on computer, bottom sheet on phone) ---------- */
-function dialog(html,onSubmit){
-  closeDialog();
-  var sh=document.createElement('div');sh.className='cdu-dlg-sh';sh.id='cduDlg';
-  sh.innerHTML='<form class="cdu-dlg ws" role="dialog" aria-modal="true" novalidate>'+html+'</form>';
-  document.body.appendChild(sh);
-  var f=sh.querySelector('form');
-  f.addEventListener('submit',function(e){e.preventDefault();onSubmit(f)});
-  sh.addEventListener('click',function(e){if(e.target===sh||e.target.closest('[data-x]'))closeDialog()});
-  requestAnimationFrame(function(){sh.classList.add('show')});
-  setTimeout(function(){var i=f.querySelector('input[name=amt]')||f.querySelector('input:not([readonly])');if(i){i.focus();try{i.select()}catch(x){}}},60);
-  return f;
-}
-function closeDialog(){var d=$('cduDlg');if(d)d.remove()}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('cduDlg')){e.preventDefault();e.stopImmediatePropagation();closeDialog()}},true);
-
-function receiveDialog(key){
-  if(!perm('receive')){WS.toast('Receiving payments is turned off in Permissions.','err');return}
-  var c=find(key);if(!c)return;
-  var f=dialog('<div class="hd"><span class="ws-av" style="--c:'+col(c.key)+'">'+E(ini(c.name))+'</span><div><h3>Receive payment</h3><p data-no-i18n>'+E(c.name)+'</p></div><button type="button" class="ws-x" data-x aria-label="Close">'+SV.x+'</button></div>'
-    +'<div class="owes '+c.st+'">'+(c.st==='owe'?'Owes <b>'+M(c.net)+'</b>':c.st==='adv'?'Has advance <b>'+M(-c.net)+'</b>':'No due right now')+'</div>'
-    +'<label class="fl">Amount received</label><div class="amtrow"><span>৳</span><input name="amt" type="number" min="0" step=".01" inputmode="decimal" placeholder="0" value="'+(c.net>0.009?c.net.toFixed(2):'')+'" required>'
-    +(c.net>0.009?'<button type="button" class="chip" data-full="'+c.net.toFixed(2)+'">Full due</button>':'')+'</div>'
-    +'<div class="hint" id="cduHint"></div>'
-    +'<label class="fl">Note <i>(optional)</i></label><input name="note" maxlength="120" placeholder="e.g. paid by bKash">'
-    +'<label class="ck"><input type="checkbox" name="ext"><span>Paid externally <i>(bKash / bank — not added to today\'s cash)</i></span></label>'
-    +'<div class="ft"><button type="button" class="ws-btn" data-x>Cancel</button><button type="submit" class="ws-btn recv-solid big">Receive</button></div>',
-  function(f){receive(c.key,f)});
-  var hint=function(){var a=r2(f.amt.value),h=$('cduHint');if(!h)return;var cc=find(c.key)||c,due=Math.max(0,cc.net);
-    h.textContent=!(a>0)?'':a<due-0.009?'Remaining due after this: '+M(due-a):a>due+0.009?(due>0?'Clears the due · '+M(a-due)+' kept as advance':M(a)+' will be kept as advance'):'Clears the full due ✓';
-    f.querySelector('button[type=submit]').textContent=a>0?'Receive '+M(a):'Receive'};
-  f.amt.addEventListener('input',hint);hint();
-  f.addEventListener('click',function(e){var ch=e.target.closest('[data-full]');if(ch){f.amt.value=ch.dataset.full;hint();f.amt.focus()}});
-}
-function receive(key,form){
-  var c=find(key);if(!c)return;
-  var amount=r2(form.amt.value);if(!(amount>0)){WS.toast('Enter the amount received.','err');form.amt.focus();return}
-  var items=dueItems().filter(function(it){return khKey(it.customer)===key}).sort(function(a,b){return a.date-b.date});
-  if(items.some(function(it){return it.kind==='inv'&&((db.sales.find(function(x){return x.invoiceNo===it.ref})||{}).pending)})){WS.toast('A sale of this customer is still syncing — try again in a moment.','err');return}
-  var total=r2(items.reduce(function(a,x){return a+x.due},0)),excess=r2(Math.max(0,amount-total)),left=Math.min(amount,total),allocs=[];
-  for(var i=0;i<items.length&&left>0.0001;i++){var it=items[i],a=r2(Math.min(left,it.due));
-    allocs.push({kind:it.kind,ref:it.ref,amount:a,date:it.kind==='bill'?((billDueList().find(function(b){return b.id===it.ref})||{}).date||''):''});left=r2(left-a)}
-  var X={ext:!!form.ext.checked,note:(form.note.value||'').trim()};
-  closeDialog();
-  dueReceiveNow(c.name,allocs,X,allocs.length?'khata':'joma',excess>0.009?excess:0,Date.now());
-  refresh();
-}
-function dueDialog(key){
-  if(!perm('addDue')){WS.toast('Adding dues is turned off in Permissions.','err');return}
-  var c=key?find(key):null,names=[];try{names=khataNames().map(function(n){return n.name})}catch(e){}
-  var f=dialog('<div class="hd">'+(c?'<span class="ws-av" style="--c:'+col(c.key)+'">'+E(ini(c.name))+'</span>':'<span class="ws-av" style="--c:#dc2626">+</span>')+'<div><h3>Add due</h3><p>'+(c?'<span data-no-i18n>'+E(c.name)+'</span>':'Money a customer owes you')+'</p></div><button type="button" class="ws-x" data-x aria-label="Close">'+SV.x+'</button></div>'
-    +(c?'':'<label class="fl">Customer name</label><input name="cust" list="cduNames" maxlength="60" placeholder="Type a name — new or existing" autocomplete="off" required><datalist id="cduNames">'+names.slice(0,400).map(function(n){return '<option value="'+E(n)+'">'}).join('')+'</datalist>')
-    +'<label class="fl">Amount</label><div class="amtrow"><span>৳</span><input name="amt" type="number" min="0" step=".01" inputmode="decimal" placeholder="0" required></div>'
-    +'<label class="fl">What for? <i>(optional)</i></label><input name="note" maxlength="120" placeholder="e.g. Photocopy, stationery">'
-    +'<p class="hint">A due is not added to today\'s cash.</p>'
-    +'<div class="ft"><button type="button" class="ws-btn" data-x>Cancel</button><button type="submit" class="ws-btn danger-solid big">Add due</button></div>',
-  function(f){addDue(c?c.name:'',f)});
-  if(!c)setTimeout(function(){f.cust.focus()},70);
-}
-function addDue(name,form){
-  if(!name){name=(typeof khataCanon==='function'?khataCanon(form.cust.value):String(form.cust.value||'').trim());if(!name||name==='Walk-in'){WS.toast('Enter the customer name.','err');form.cust.focus();return}}
-  var amount=r2(form.amt.value),note=(form.note.value||'').trim();if(!(amount>0)){WS.toast('Enter the due amount.','err');form.amt.focus();return}
-  var now=Date.now();closeDialog();
-  dueEnqueue({type:'addDue',payload:{rec:{id:'md'+now.toString(36)+Math.random().toString(36).slice(2,6),customer:name,amount:amount,note:note,at:now,by:currentRole||''}}});
-  try{khataNames(true);render0();renderBusinessCenter()}catch(e){}
-  WS.toast('Due of '+M(amount)+' added to '+name);refresh();
-}
-var render0=window.render;
-
-/* ---------- full customer profile (opens inside the page, Back returns to the list) ---------- */
-function ledgerRows(key){var rows=[];try{rows=khataLedger(key).slice()}catch(e){}rows.sort(function(a,b){return (a.ts||0)-(b.ts||0)});var bal=0;rows.forEach(function(r){bal=r2(bal+(+r.dr||0)-(+r.cr||0));r._bal=bal});return rows.reverse()}
-function waLink(c){var d=String(c.phone||'').replace(/\D/g,'');if(d.length<10)return '';if(d.charAt(0)==='0')d='88'+d;else if(d.length===10)d='880'+d;
-  var shop=((document.querySelector('.sb-brand b,.brand b')||{}).textContent||'').trim()||'our shop';
-  var msg='Assalamu Alaikum '+c.name+', your due at '+shop+' is '+M(c.net)+'. Please pay at your convenience. Thank you.';return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg)}
-var STB={owe:['due','Owes money'],adv:['adv','Advance'],clr:['clr','Clear']};
-function profileHtml(c){
-  var rows=ledgerRows(c.key),given=0,recv=0,lastPay=null,first=0;
-  rows.forEach(function(w){given+=+w.dr||0;recv+=+w.cr||0;if((+w.cr||0)>0&&(!lastPay||w.ts>lastPay.ts))lastPay=w;if(w.ts&&(!first||w.ts<first))first=w.ts});
-  var reg=(db.customers||[]).find(function(x){return x&&x.id===c.id})||{};var since=+reg.createdAt||first;
-  var open=[];try{open=dueItems().filter(function(it){return khKey(it.customer)===c.key}).sort(function(a,b){return a.date-b.date})}catch(e){}
-  var wa=c.phone&&c.net>0.009?waLink(c):'';
-  var bal=c.st==='owe'?'<div class="cdp-bal owe"><small>Owes you</small><b>'+M(c.net)+'</b><span>'+(c.since?'Due for '+days(c.since)+' days':'')+'</span></div>'
-    :c.st==='adv'?'<div class="cdp-bal adv"><small>Advance (you hold)</small><b>'+M(-c.net)+'</b><span>Used for the next due</span></div>'
-    :'<div class="cdp-bal clr"><small>Balance</small><b>All clear ✓</b><span>No money due</span></div>';
-  var meta=[];if(c.phone)meta.push('📞 <span data-no-i18n>'+E(c.phone)+'</span>');if(c.address)meta.push('📍 <span data-no-i18n>'+E(c.address)+'</span>');if(since)meta.push('Customer since '+fdate(since));
-  var hf=CS.hf||'all',vis=rows.filter(function(w){return hf==='all'||(hf==='given'?(+w.dr||0)>0:(+w.cr||0)>0)});
-  var hist=vis.length?'<div class="cdp-led"><div class="cdp-lh"><span>Date</span><span>Details</span><span class="r">Given (due)</span><span class="r">Received</span><span class="r">Balance</span></div>'
-    +vis.slice(0,CS.ledAll?vis.length:30).map(function(w){var g=(+w.dr||0)>0;
-      return '<div class="cdp-lr"><span class="dt">'+E(fdate(w.ts))+'</span><span class="ds"><i class="'+(g?'g':'r')+'">'+(g?'↑':'↓')+'</i><span><b data-no-i18n>'+E(g?(w.desc||'Due'):(w.joma?'Advance received':'Payment received'))+'</b><small data-no-i18n>'+E(w.sub||'')+'</small></span></span>'
-        +'<span class="r neg" data-l="Given">'+(g?M(w.dr):'')+'</span><span class="r pos" data-l="Received">'+(g?'':M(w.cr))+'</span><span class="r bl" data-l="Balance">'+(w._bal<0?'Adv '+M(-w._bal):M(w._bal))+'</span></div>'}).join('')+'</div>'
-      +(vis.length>30&&!CS.ledAll?'<button type="button" class="ws-btn cdu-more" data-act="ledAll">Show all '+vis.length+' entries</button>':'')
-    :'<div class="cdu-none">'+(rows.length?'No entries of this type.':'No dues or payments yet.')+'</div>';
-  var openHtml=open.length?'<ul class="cdp-open">'+open.map(function(it){var d=days(+it.date);return '<li><div><b data-no-i18n>'+E(it.label)+'</b><small>'+E(fdate(+it.date))+' · <span class="'+(d>30?'late':'')+'">'+(d===0?'today':d+' days')+'</span>'+(it.paid>0.009?' · paid '+M(it.paid)+' of '+M(it.total):'')+'</small></div><b class="neg">'+M(it.due)+'</b></li>'}).join('')+'</ul>'
-    :'<div class="cdu-none">'+(c.st==='adv'?'No unpaid dues · advance '+M(-c.net)+' is waiting to be used.':'Nothing unpaid. 🎉')+'</div>';
-  var det='<div class="ws-fields" id="wsCF"><label for="wsF_phone">Phone</label><input id="wsF_phone" type="tel" maxlength="30" value="'+E(c.phone)+'" placeholder="Add phone">'
-    +'<label for="wsF_addr">Address</label><input id="wsF_addr" maxlength="140" value="'+E(c.address)+'" placeholder="Add address">'
-    +'<label for="wsF_group">Group</label><select id="wsF_group">'+GRP.map(function(o){return '<option value="'+o[0]+'"'+(c.group===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'
-    +'<label for="wsF_note">Note</label><textarea id="wsF_note" rows="2" maxlength="200" placeholder="Add a note">'+E(c.note)+'</textarea></div>'
-    +'<div class="ws-save" id="wsCFsave"><button type="button" class="ws-btn" data-act="cancelEdit">Cancel</button><button type="button" class="ws-btn pri" data-act="saveCust">Save details</button></div>';
-  return '<div class="ws cdu cdp">'
-    +'<div class="cdp-top"><button type="button" class="ws-btn" data-act="back">← All customers</button><span class="ws-sp"></span><button type="button" class="ws-btn" data-act="pMenu" aria-label="More actions">'+SV.dots+'More</button></div>'
-    +'<div class="cdp-hero"><span class="ws-av" style="--c:'+col(c.key)+'">'+E(ini(c.name))+'</span><div class="nm"><h2 data-no-i18n>'+E(c.name)+'</h2>'
-      +'<div class="tags"><span class="ws-b dot '+STB[c.st][0]+'">'+STB[c.st][1]+'</span><span class="ws-b g-'+E(c.group)+'">'+E(c.group.charAt(0).toUpperCase()+c.group.slice(1))+'</span></div>'
-      +'<div class="mt">'+(meta.join('<em>·</em>')||'No phone or address yet')+'</div></div>'+bal+'</div>'
-    +'<div class="cdp-acts"><button type="button" class="ws-btn recv-solid" data-act="recv">'+SV.recv+'Receive payment</button><button type="button" class="ws-btn cdp-due" data-act="addDue">'+SV.due+'Add due</button>'
-      +(c.phone?'<a class="ws-btn" href="tel:'+E(c.phone.replace(/[^\d+]/g,''))+'">📞 Call</a>':'')+(wa?'<a class="ws-btn" href="'+E(wa)+'" target="_blank" rel="noopener">💬 WhatsApp reminder</a>':'')
-      +'<button type="button" class="ws-btn" data-act="print">'+SV.ledger+'Print statement</button></div>'
-    +'<div class="cdp-stats"><div><small>Total given</small><b class="neg">'+M(given)+'</b><span>all dues so far</span></div><div><small>Total received</small><b class="pos">'+M(recv)+'</b><span>payments &amp; advance</span></div>'
-      +'<div><small>Unpaid items</small><b>'+open.length+'</b><span>'+(open.length?'oldest '+days(+open[0].date)+' days':'nothing open')+'</span></div>'
-      +'<div><small>Last payment</small><b>'+(lastPay?M(lastPay.cr):'—')+'</b><span>'+(lastPay?ago(lastPay.ts):'no payment yet')+'</span></div></div>'
-    +'<div class="cdp-grid"><section class="cdp-card cdp-hist"><div class="cdp-ch"><h3>History</h3><div class="cdu-seg sm">'+[['all','All'],['given','Dues'],['recv','Payments']].map(function(p){return '<button type="button" class="'+(hf===p[0]?'on':'')+'" data-hf="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div></div>'+hist+'</section>'
-    +'<aside><section class="cdp-card"><div class="cdp-ch"><h3>Unpaid dues</h3>'+(c.net>0.009?'<b class="neg">'+M(c.net)+'</b>':'')+'</div>'+openHtml+'</section>'
-    +'<section class="cdp-card"><div class="cdp-ch"><h3>Customer details</h3></div>'+det+'</section></aside></div></div>';
-}
-function openCust(key){var c=find(key);if(!c)return;CS.view='profile';CS.openKey=key;CS.ledAll=false;CS.hf='all';render();toTop()}
-function backToList(){CS.view='list';var k=CS.openKey;CS.openKey=null;render();toTop();var r=k&&document.querySelector('#wsCust .cdu-row[data-k="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]');if(r){r.scrollIntoView({block:'center'});r.focus({preventScroll:true})}}
-function toTop(){var m=$('customersModal');if(!m)return;[m,m.querySelector('.modalbox'),m.querySelector('.pg-body')].forEach(function(x){if(x)x.scrollTop=0})}
-function renderProfile(host){var c=find(CS.openKey);if(!c){CS.view='list';CS.openKey=null;return false}
-  var a=document.activeElement;if(a&&a.closest&&a.closest('#wsCF')&&host.querySelector('#wsCF'))return true;   // don't wipe the details being typed
-  host.innerHTML=profileHtml(c);return true}
-function saveCust(){
-  if(!perm('editCustomer')){WS.toast('Editing customers is turned off in Permissions.','err');return}
-  var c=find(CS.openKey);if(!c)return;
-  var phone=($('wsF_phone').value||'').trim(),address=($('wsF_addr').value||'').trim(),note=($('wsF_note').value||'').trim(),group=$('wsF_group').value||'regular',now=Date.now(),cust,mode;
-  var old=(db.customers||[]).find(function(x){return x&&x.id===c.id});
-  if(old){cust=Object.assign({},old,{phone:phone,address:address,note:note,group:group,updatedAt:now});mode='edit'}
-  else{cust={id:'cu'+now.toString(36)+Math.random().toString(36).slice(2,6),name:c.name,phone:phone,address:address,note:note,group:group,createdAt:now,updatedAt:now,by:currentRole||''};mode='new'}
-  dueEnqueue({type:'saveCustomer',payload:{cust:cust,mode:mode,rename:false}});
-  try{khataNames(true);renderDueTable()}catch(e){}
-  if(document.activeElement)document.activeElement.blur();
-  WS.toast('Customer details saved');refresh();
-}
-function delCust(c){if(!perm('deleteCustomer')){WS.toast('Deleting customers is turned off in Permissions.','err');return}deleteCustomer(c.name)}
-function advanced(c,print){if(print&&typeof window.cdStatement==='function'){try{khataNames(true)}catch(e){}window.cdStatement(c.key);if(document.querySelector('.cd-ov'))return}CS.ret=true;openKhata(c.name);if(print)setTimeout(function(){var b=$('cdPrintBtn');if(b)b.click()},350)}
-function rowMenu(btn,c){
-  WS.menu(btn,[{label:'Open profile',icon:'open',run:function(){openCust(c.key)}},{label:'Receive payment',icon:'recv',run:function(){receiveDialog(c.key)}},{label:'Add due',icon:'due',run:function(){dueDialog(c.key)}},'-',
-    {label:'Print statement',icon:'ledger',run:function(){advanced(c,true)}},
-    {label:'Delete customer',icon:'trash',danger:true,run:function(){delCust(c)}}]);
-}
-function refresh(){render()}
-/* events */
-document.addEventListener('click',function(e){
-  var host=$('wsCust');if(!host||!host.contains(e.target))return;
-  var t=e.target;
-  if(CS.view==='profile'){
-    var c=find(CS.openKey);var hb=t.closest('[data-hf]');if(hb){CS.hf=hb.dataset.hf;CS.ledAll=false;render();return}
-    var pa=t.closest('[data-act]');if(!pa)return;var x=pa.dataset.act;
-    if(x==='back')return backToList();if(!c)return;
-    if(x==='recv')receiveDialog(c.key);else if(x==='addDue')dueDialog(c.key);else if(x==='print')advanced(c,true);
-    else if(x==='saveCust')saveCust();else if(x==='cancelEdit'){if(document.activeElement)document.activeElement.blur();render()}
-    else if(x==='ledAll'){CS.ledAll=true;render()}
-    else if(x==='pMenu')WS.menu(pa,[{label:'Print statement',icon:'ledger',run:function(){advanced(c,true)}},{label:'Edit or delete entries',icon:'edit',run:function(){advanced(c,false)}},{label:'Rename customer',icon:'edit',run:function(){openCustomerForm(c.name)}},'-',{label:'Delete customer',icon:'trash',danger:true,run:function(){delCust(c)}}]);
-    return;
-  }
-  var sg=t.closest('[data-st]');if(sg){CS.st=sg.dataset.st;CS.sort='big';CS.limit=120;render();return}
-  var row=t.closest('.cdu-row[data-k]'),key=row&&row.dataset.k;
-  var act=t.closest('[data-act]');if(act){var a=act.dataset.act;
-    if(a==='recv'&&key)receiveDialog(key);else if(a==='addDue')dueDialog();else if(a==='new')openCustomerForm();
-    else if(a==='clear'){CS.q='';render()}else if(a==='more'){CS.limit+=120;render()}return}
-  var mb=t.closest('[data-menu]');if(mb&&key){e.stopPropagation();var c2=find(key);if(c2)rowMenu(mb,c2);return}
-  if(row&&!row.classList.contains('sk'))openCust(key);
-});
-document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('cdu-row')&&e.target.closest('#wsCust')){e.preventDefault();openCust(e.target.dataset.k)}});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&CS.view==='profile'&&!$('cduDlg')&&!document.querySelector('.ws-menu,.ws-cmdk-sh')){var m=$('customersModal');if(m&&m.classList.contains('show')&&!document.querySelector('#customerHistoryModal.show,#customerFormModal.show,#khOv,.cd-ov')){e.preventDefault();e.stopImmediatePropagation();backToList()}}},true);
-document.addEventListener('input',function(e){if(e.target&&e.target.id==='wsCustQ'){CS.q=e.target.value;CS.limit=120;var pos=e.target.selectionStart;render();var i=$('wsCustQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}
-  if(e.target.closest&&e.target.closest('#wsCF')){var s=$('wsCFsave');if(s)s.classList.add('show')}});
-document.addEventListener('change',function(e){if(e.target&&e.target.id==='wsCustSort'){CS.sort=e.target.value;render()}if(e.target&&e.target.id==='wsF_group'){var s=$('wsCFsave');if(s)s.classList.add('show')}});
-/* keep in sync with every data change */
-var _r=window.render;
-if(typeof _r==='function')window.render=function(){var x=_r.apply(this,arguments);try{var m=$('customersModal');if(m&&m.classList.contains('show'))render()}catch(e){console.error(e)}return x};
-var _oam=window.openActionModal;
-if(typeof _oam==='function')window.openActionModal=function(id){var r=_oam.apply(this,arguments);if(id==='customersModal')render();return r};
-var _cam=window.closeActionModal;
-if(typeof _cam==='function')window.closeActionModal=function(id){var r=_cam.apply(this,arguments);if(id==='customersModal'){closeDialog();CS.view='list';CS.openKey=null}return r};
-['deleteCustomer','saveCustomer'].forEach(function(n){var o=window[n];if(typeof o==='function')window[n]=function(){var r=o.apply(this,arguments);var after=function(){try{refresh()}catch(e){}};after();Promise.resolve(r).then(after,function(){});return r}});
-window.openCustomers=function(){if(typeof requireAdmin==='function'&&!requireAdmin('Customers & Due'))return;var m=$('customersModal');if(!(m&&m.classList.contains('show'))&&!CS.ret){CS.view='list';CS.openKey=null}CS.ret=false;openActionModal('customersModal')};
-/* one place for dues: the old Due list opens this page (the detailed profile is still reachable from a customer's ⋯ menu) */
-var _obp=window.openBizPage;
-if(typeof _obp==='function')window.openBizPage=function(tab){if(tab==='due'||tab==null)return window.openCustomers();return _obp.apply(this,arguments)};
-var _of=window.openFollowup;if(typeof _of==='function')window.openFollowup=function(){return window.openCustomers()};
-WS.customers={model:model,open:function(key){window.openCustomers();openCust(key)},render:render};
-try{apHead('customersModal','<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M21.5 20c0-2.8-1.6-4.9-4-5.7"/></svg>','Customers & Due')}catch(e){}
+/* Customers & Due lives on the classic page (Customers & Due list + customer profile) */
+window.openCustomers=function(){openBizPage('due')};
+WS.customers={
+  model:function(){var n=[];try{n=khataNames(true)}catch(e){}var reg=new Map();try{reg=custRegMap()}catch(e){}
+    var dm=(typeof _khDue!=='undefined'&&_khDue)||new Map(),jm=(typeof _khJoma!=='undefined'&&_khJoma)||new Map();
+    return n.map(function(x){var c=reg.get(x.key)||{};return {key:x.key,name:c.name||x.name,phone:c.phone||'',net:Math.round(((+dm.get(x.key)||0)-(+jm.get(x.key)||0))*100)/100}})},
+  open:function(key){var c=this.model().find(function(x){return x.key===key});if(c)openKhata(c.name)}
+};
 mountTools();
 })();
 
