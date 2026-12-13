@@ -2980,6 +2980,7 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
     <button class="sb-item" data-page="todaySalesModal" onclick="openTodaySales()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Today's Sales</span></button>
     <button class="sb-item" data-page="salesHistoryModal" onclick="openSalesHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Sales History</span></button>
     <button class="sb-item" data-page="invoiceHistoryModal" onclick="openInvoiceHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Print Invoice</span></button>
+    <button class="sb-item" data-page="memoModal" onclick="openCustomMemo()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Custom Memo</span></button>
     <button class="sb-item" data-page="dailyCashStatementModal" onclick="openDailyCashStatement()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span>Daily Cash Statement</span></button>
     <button class="sb-item" data-page="stockRegisterModal" onclick="openStockRegisterHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span>Latest Stock Register</span></button>
     <button class="sb-item" data-page="lowStockModal" onclick="openLowStockReport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><span>Low Stock Report</span><em class="sb-badge" id="navLowBadge"></em></button>
@@ -3365,6 +3366,7 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
   </section>
   <div class="fu-top"><div class="fu-top-h"><b>Highest dues</b><span id="fuTopSub"></span></div><div class="fu-tw"><table class="fu-t"><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Last due</th><th>Waiting</th><th class="r">Due</th></tr></thead><tbody id="fuTopBody"></tbody></table></div></div>
 </div></div>
+<div class="modal" id="memoModal" aria-hidden="true"><div class="modalbox wide-modal"><button class="close" onclick="closeActionModal('memoModal')" aria-label="Close">✕ Close</button><h2>Custom Memo</h2><p class="hint">Write a memo by hand, print it and keep a copy</p><div id="cmRoot"></div></div></div>
 <div class="modal" id="settingsModal" aria-hidden="true"><div class="modalbox"><button class="close" onclick="closeActionModal('settingsModal')" aria-label="Close">✕ Close</button><h2>Settings</h2><p class="hint">Language and theme for this device.</p>
   <div class="gs">
     <div class="gs-sec">Appearance</div>
@@ -8239,7 +8241,7 @@ setupDraggableFab($('billAlertFab'));
    the area beside the sidebar. Only the Bill Alert (and small
    helper dialogs such as the barcode scanner) stay as popups.
    ============================================================ */
-var PAGE_MODALS=['followupModal','productModal','salesModal','stockListModal','todaySalesModal','warrantyModal','salesHistoryModal','invoiceHistoryModal','lowStockModal','businessModal','paidHistoryModal','customerHistoryModal','dailyCashModal','dailyCashStatementModal','billAlertModal','stockRegisterModal','dataModal','pwModal','sessionsModal','reconModal','settingsModal'];
+var PAGE_MODALS=['memoModal','followupModal','productModal','salesModal','stockListModal','todaySalesModal','warrantyModal','salesHistoryModal','invoiceHistoryModal','lowStockModal','businessModal','paidHistoryModal','customerHistoryModal','dailyCashModal','dailyCashStatementModal','billAlertModal','stockRegisterModal','dataModal','pwModal','sessionsModal','reconModal','settingsModal'];
 function closeOtherPages(keep){PAGE_MODALS.forEach(function(id){if(id===keep)return;var m=document.getElementById(id);if(m&&m.classList.contains('show')){m.classList.remove('show');m.setAttribute('aria-hidden','true')}});syncCashOpenClass()}
 function goHome(){
   closeSidebar();
@@ -12245,7 +12247,7 @@ try{Object.assign(window.__CD_BN||(window.__CD_BN={}),{'Sell':'বিক্র�
 
 var GROUPS=[
  ['', 'home', ['home']],
- ['Sell','sell',['salesModal','todaySalesModal','invoiceHistoryModal','salesHistoryModal']],
+ ['Sell','sell',['salesModal','todaySalesModal','invoiceHistoryModal','memoModal','salesHistoryModal']],
  ['Cash','cash',['dailyCashModal','reconModal','dailyCashStatementModal']],
  ['Stock','stock',['productModal','stockListModal','stockRegisterModal','lowStockModal']],
  ['Customers','cust',['biz:due','followupModal','biz:purchase','warrantyModal','billAlertModal']],
@@ -14498,6 +14500,7 @@ function pages(){
 function actions(){
   var admin=typeof currentRole!=='undefined'&&currentRole==='admin';
   var a=[{g:'Create',label:'New sale',ic:'🛒',run:function(){openActionModal('salesModal')}},
+    {g:'Create',label:'Custom memo',ic:'📝',run:function(){openCustomMemo()}},
     {g:'Create',label:'Daily Cash entry',ic:'💵',run:function(){openDailyCash()}},
     {g:'Create',label:'New warranty item',ic:'🛡️',run:function(){openActionModal('warrantyModal')}}];
   if(admin)a.splice(1,0,{g:'Create',label:'New product',ic:'📦',run:function(){try{cancelEdit()}catch(e){}openActionModal('productModal')}},{g:'Create',label:'New customer',ic:'👤',run:function(){openCustomerForm()}});
@@ -14551,7 +14554,7 @@ function newMenu(btn){
   var admin=typeof currentRole!=='undefined'&&currentRole==='admin';
   var it=[{label:'New sale',icon:'plus',run:function(){openActionModal('salesModal')}}];
   if(admin)it.push({label:'New product',icon:'plus',run:function(){try{cancelEdit()}catch(e){}openActionModal('productModal')}},{label:'New customer',icon:'users',run:function(){openCustomerForm()}});
-  it.push({label:'Daily Cash entry',icon:'plus',run:function(){openDailyCash()}},{label:'Warranty item',icon:'plus',run:function(){openActionModal('warrantyModal')}});
+  it.push({label:'Custom memo',icon:'plus',run:function(){openCustomMemo()}},{label:'Daily Cash entry',icon:'plus',run:function(){openDailyCash()}},{label:'Warranty item',icon:'plus',run:function(){openActionModal('warrantyModal')}});
   WS.menu(btn,it);
 }
 function profileMenu(btn){
@@ -14588,5 +14591,200 @@ WS.customers={
 mountTools();
 })();
 
+</script>
+<style id="cmCss">
+/* ===== Custom Memo — write a memo by hand and print it ===== */
+#cmRoot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:16px;align-items:start;font-family:'Inter',system-ui,sans-serif;color:#0f172a}
+#cmRoot .cm-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:18px;min-width:0}
+#cmRoot h3{margin:0 0 12px;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cmRoot h3 small{font-size:12.5px;font-weight:500;color:#64748B}
+#cmRoot .cm-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#cmRoot .cm-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+#cmRoot .cm-f.s2{grid-column:span 2}
+#cmRoot label.cm-l{font-size:12px;font-weight:600;color:#475569}
+#cmRoot input,#cmRoot select{width:100%;height:40px;min-height:0;padding:0 11px!important;border:1px solid #E2E8F0!important;border-radius:10px!important;background:#fff!important;font:14px 'Inter',system-ui,sans-serif!important;color:#0f172a!important;box-shadow:none!important;margin:0}
+#cmRoot input:focus,#cmRoot select:focus{border-color:var(--t-blue,#1d6bf3)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--t-blue,#1d6bf3) 15%,transparent)!important;outline:0}
+#cmRoot .cm-items{border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;margin-top:4px}
+#cmRoot .cm-ih,#cmRoot .cm-ir{display:grid;grid-template-columns:30px minmax(0,1fr) 74px 100px 104px 34px;gap:8px;align-items:center;padding:8px 10px}
+#cmRoot .cm-ih{background:var(--t-blue,#1d6bf3);color:#fff;font-size:12.5px;font-weight:700}
+#cmRoot .cm-ir{border-top:1px solid #EEF2F6}
+#cmRoot .cm-ir:first-of-type{border-top:0}
+#cmRoot .cm-ir .sl{text-align:center;color:#64748B;font-size:13px}
+#cmRoot .cm-ir .am{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+#cmRoot .cm-ir .nm{display:flex;flex-direction:column;gap:4px}
+#cmRoot .cm-ir .nm input.nt{height:30px;font-size:12.5px!important;color:#475569!important}
+#cmRoot .cm-ir input[type=number]{text-align:right}
+#cmRoot .cm-ih .r{text-align:right}
+#cmRoot .cm-x{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:#94A3B8;cursor:pointer;font-size:18px;line-height:1;box-shadow:none;padding:0}
+#cmRoot .cm-x:hover{background:#FEF2F2;color:#DC2626}
+#cmRoot .cm-add{margin-top:10px}
+#cmRoot .cm-btn{height:40px;padding:0 16px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:#0f172a;font:600 14px 'Inter',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:none;white-space:nowrap}
+#cmRoot .cm-btn:hover{background:#F8FAFC}
+#cmRoot .cm-btn.pri{background:var(--t-blue,#1d6bf3);border-color:var(--t-blue,#1d6bf3);color:#fff}
+#cmRoot .cm-btn.pri:hover{filter:brightness(.95)}
+#cmRoot .cm-btn.grn{background:#059669;border-color:#059669;color:#fff}
+#cmRoot .cm-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cmRoot .cm-tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;align-items:end}
+#cmRoot .cm-big{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px}
+#cmRoot .cm-big small{display:block;font-size:12px;color:#64748B;font-weight:600}
+#cmRoot .cm-big b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+#cmRoot .cm-big.due b{color:#B91C1C}
+#cmRoot .cm-paid{display:flex;gap:6px}
+#cmRoot .cm-paid button{height:40px;padding:0 10px;border:0;border-radius:10px;background:#ECFDF5;color:#047857;font:600 12.5px 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:none;white-space:nowrap}
+#cmRoot .cm-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #EEF2F6}
+#cmRoot .cm-acts .sp{flex:1}
+#cmRoot .cm-pv{position:sticky;top:12px}
+#cmRoot .cm-pvbox{background:#F1F5F9;border-radius:12px;padding:14px;overflow:auto;max-height:calc(100vh - 200px)}
+#cmRoot .cm-pvbox .memo{margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.08)}
+#cmRoot .cm-lang{display:flex;gap:4px;background:#EEF2F6;border-radius:9px;padding:3px}
+#cmRoot .cm-lang button{height:28px;padding:0 10px;border:0;border-radius:7px;background:transparent;font:600 12px 'Inter',system-ui,sans-serif;color:#475569;cursor:pointer;box-shadow:none}
+#cmRoot .cm-lang button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.1)}
+#cmRoot .cm-saved{margin-top:16px}
+#cmRoot .cm-sl{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;max-height:320px;overflow-y:auto}
+#cmRoot .cm-sl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid #EEF2F6}
+#cmRoot .cm-sl li:first-child{border-top:0}
+#cmRoot .cm-sl li.on{background:color-mix(in srgb,var(--t-blue,#1d6bf3) 7%,#fff)}
+#cmRoot .cm-sl b{display:block;font-size:13.5px}
+#cmRoot .cm-sl small{display:block;font-size:12px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmRoot .cm-sl .amt{font-weight:700;font-variant-numeric:tabular-nums}
+#cmRoot .cm-sl .ac{display:flex;gap:4px}
+#cmRoot .cm-sl .ac button{height:32px;padding:0 10px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;font:600 12.5px 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:none;color:#0f172a}
+#cmRoot .cm-sl .ac button.del{color:#DC2626}
+#cmRoot .cm-none{padding:18px;text-align:center;color:#64748B;font-size:13px;border:1px dashed #E2E8F0;border-radius:12px}
+#cmRoot .cm-search{margin-bottom:8px}
+@media(max-width:1180px){#cmRoot{grid-template-columns:1fr}#cmRoot .cm-pv{position:static}}
+@media(max-width:700px){
+  #cmRoot .cm-card{padding:14px}
+  #cmRoot .cm-g,#cmRoot .cm-tot{grid-template-columns:1fr 1fr}
+  #cmRoot .cm-f.s2{grid-column:1/-1}
+  #cmRoot .cm-ih{display:none}
+  #cmRoot .cm-ir{grid-template-columns:minmax(0,1fr) 34px;grid-template-areas:"nm x" "q x";padding:10px}
+  #cmRoot .cm-ir .sl{display:none}
+  #cmRoot .cm-ir .nm{grid-area:nm}#cmRoot .cm-ir .cm-x{grid-area:x;align-self:start}
+  #cmRoot .cm-ir .qr{grid-area:q;display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center}
+  #cmRoot .cm-acts .cm-btn{flex:1}#cmRoot .cm-acts .sp{display:none}
+  #memoModal .ap-ttl p.hint{display:none}
+}
+@media(min-width:701px){#cmRoot .cm-ir .qr{display:contents}}
+</style>
+<script id="cmJs">
+(function(){
+  var KEY='mh_custom_memos_v1',NKEY='mh_custom_memo_no_v1',MAX=200;
+  function $(i){return document.getElementById(i)}
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function M(n){try{return money(n)}catch(e){return (+n||0).toFixed(2)}}
+  function r2(n){return Math.round((+n||0)*100)/100}
+  function toast(m,t){try{WS.toast(m,t)}catch(e){}}
+  function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+  function store(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,MAX)));return true}catch(e){toast('Could not save on this device (storage full).','err');return false}}
+  function nextNo(){var n=0;try{n=+localStorage.getItem(NKEY)||0}catch(e){}load().forEach(function(m){var k=parseInt(String(m.no||'').replace(/\D/g,''),10);if(k>n)n=k});return 'M-'+String(n+1).padStart(4,'0')}
+  function bump(no){var k=parseInt(String(no||'').replace(/\D/g,''),10);try{if(k>(+localStorage.getItem(NKEY)||0))localStorage.setItem(NKEY,String(k))}catch(e){}}
+  function localDT(d){d=d||new Date();var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
+  function blank(){return {id:'',no:nextNo(),date:localDT(),customer:'',phone:'',address:'',items:[{name:'',note:'',qty:1,price:''}],discount:'',paid:'',paidAuto:true}}
+  var S={m:blank(),q:''};
+
+  function calc(m){
+    var items=m.items.filter(function(i){return String(i.name||'').trim()||(+i.price||0)>0}).map(function(i){var q=+i.qty||0,p=r2(i.price);return {name:String(i.name||'').trim()||'Item',note:String(i.note||'').trim(),qty:q,price:p,total:r2(q*p)}});
+    var sub=r2(items.reduce(function(a,i){return a+i.total},0)),disc=Math.min(sub,Math.max(0,r2(m.discount))),tot=r2(sub-disc);
+    var paid=m.paidAuto?tot:Math.max(0,r2(m.paid));
+    return {items:items,subtotal:sub,discount:disc,total:tot,paid:paid,due:r2(Math.max(0,tot-paid))};
+  }
+  function saleObj(m){
+    var c=calc(m),who=String(m.customer||'').trim(),extra=[String(m.phone||'').trim(),String(m.address||'').trim()].filter(Boolean).join(', ');
+    var d=m.date?new Date(m.date):new Date();
+    return {invoiceNo:m.no||'MEMO',date:isNaN(d)?new Date().toISOString():d.toISOString(),customer:who?(who+(extra?' ('+extra+')':'')):(extra||''),items:c.items,subtotal:c.subtotal,discount:c.discount,total:c.total,paid:c.paid,due:c.due};
+  }
+  var ic={plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',print:'<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>',
+    save:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg>',file:'<svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>'};
+
+  function itemRows(){return S.m.items.map(function(i,k){var t=r2((+i.qty||0)*(+i.price||0));
+    return '<div class="cm-ir" data-i="'+k+'"><span class="sl">'+(k+1)+'</span><div class="nm"><input data-f="name" list="cmProd" placeholder="Item / description" value="'+E(i.name)+'" autocomplete="off"><input class="nt" data-f="note" placeholder="Note (optional)" value="'+E(i.note)+'"></div>'
+      +'<div class="qr"><input data-f="qty" type="number" min="0" step="any" inputmode="decimal" placeholder="Qty" value="'+E(i.qty)+'"><input data-f="price" type="number" min="0" step="any" inputmode="decimal" placeholder="Rate" value="'+E(i.price)+'"><span class="am" data-am>'+M(t)+'</span></div>'
+      +'<button type="button" class="cm-x" data-del="'+k+'" aria-label="Remove item" title="Remove">×</button></div>'}).join('')}
+  function savedHtml(){
+    var all=load(),q=S.q.trim().toLowerCase(),list=all.filter(function(m){return !q||(m.no+' '+m.customer+' '+m.phone).toLowerCase().indexOf(q)>-1});
+    if(!all.length)return '<div class="cm-none">No saved memos yet. Saved memos stay on this device.</div>';
+    return '<input class="cm-search" id="cmQ" type="search" placeholder="Search memo no. or customer…" value="'+E(S.q)+'">'
+      +(list.length?'<ul class="cm-sl">'+list.map(function(m){var c=calc(m);return '<li class="'+(m.id===S.m.id?'on':'')+'"><div><b>'+E(m.no)+' · '+E(m.customer||'Walk-in')+'</b><small>'+E(new Date(m.date).toLocaleString())+(c.due>0?' · Due '+M(c.due):'')+'</small></div><span class="amt">'+M(c.total)+'</span><span class="ac"><button type="button" data-open="'+E(m.id)+'">Open</button><button type="button" data-print="'+E(m.id)+'">Print</button><button type="button" class="del" data-rm="'+E(m.id)+'" aria-label="Delete">✕</button></span></li>'}).join('')+'</ul>':'<div class="cm-none">No memo matches.</div>');
+  }
+  function render(){
+    var root=$('cmRoot');if(!root)return;var m=S.m;
+    var names=[];try{names=khataNames().map(function(n){return n.name}).slice(0,400)}catch(e){}
+    var prods=[];try{prods=(db.stock||[]).slice(0,800).map(function(x){return x.name+(x.model?' '+x.model:'')})}catch(e){}
+    root.innerHTML='<div class="cm-card"><h3>Memo details <small>'+(m.id?'Editing saved memo '+E(m.no):'New memo')+'</small></h3>'
+      +'<div class="cm-g"><div class="cm-f"><label class="cm-l" for="cmNo">Memo no.</label><input id="cmNo" data-k="no" value="'+E(m.no)+'"></div>'
+      +'<div class="cm-f"><label class="cm-l" for="cmDate">Date &amp; time</label><input id="cmDate" data-k="date" type="datetime-local" value="'+E(m.date)+'"></div>'
+      +'<div class="cm-f s2"><label class="cm-l" for="cmCust">Customer name</label><input id="cmCust" data-k="customer" list="cmNames" placeholder="Walk-in customer" value="'+E(m.customer)+'" autocomplete="off"></div>'
+      +'<div class="cm-f s2"><label class="cm-l" for="cmPh">Phone <span style="font-weight:400;color:#94A3B8">(optional)</span></label><input id="cmPh" data-k="phone" type="tel" value="'+E(m.phone)+'"></div>'
+      +'<div class="cm-f s2"><label class="cm-l" for="cmAd">Address <span style="font-weight:400;color:#94A3B8">(optional)</span></label><input id="cmAd" data-k="address" value="'+E(m.address)+'"></div></div>'
+      +'<h3 style="margin-top:18px">Items <small>Press Enter in the last row to add another</small></h3>'
+      +'<div class="cm-items"><div class="cm-ih"><span>SL</span><span>Item</span><span class="r">Qty</span><span class="r">Rate</span><span class="r">Amount</span><span></span></div><div id="cmRows">'+itemRows()+'</div></div>'
+      +'<button type="button" class="cm-btn cm-add" data-act="add">'+ic.plus+'Add item</button>'
+      +'<div class="cm-tot"><div class="cm-big"><small>Subtotal</small><b id="cmSub">0</b></div>'
+      +'<div class="cm-f"><label class="cm-l" for="cmDisc">Discount</label><input id="cmDisc" data-k="discount" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="'+E(m.discount)+'"></div>'
+      +'<div class="cm-f"><label class="cm-l" for="cmPaid">Paid</label><div class="cm-paid"><input id="cmPaid" data-k="paid" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><button type="button" data-act="full" title="Paid in full">Full</button></div></div>'
+      +'<div class="cm-big due"><small>Due</small><b id="cmDue">0</b></div></div>'
+      +'<div class="cm-big" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center"><small style="font-size:13px">TOTAL</small><b id="cmTot" style="font-size:24px">0</b></div>'
+      +'<div class="cm-acts"><button type="button" class="cm-btn pri" data-act="print">'+ic.print+'Print memo</button><button type="button" class="cm-btn" data-act="save">'+ic.save+'Save</button><span class="sp"></span><button type="button" class="cm-btn" data-act="new">'+ic.file+'New memo</button></div>'
+      +'<div class="cm-saved"><h3>Saved memos <small>on this device</small></h3><div id="cmSaved">'+savedHtml()+'</div></div></div>'
+      +'<div class="cm-card cm-pv"><h3>Preview <span class="cm-lang">'+[['en','English'],['bn','বাংলা'],['both','Both']].map(function(l){return '<button type="button" data-lang="'+l[0]+'" class="'+((typeof invLang!=='undefined'?invLang:'en')===l[0]?'on':'')+'">'+l[1]+'</button>'}).join('')+'</span></h3><div class="cm-pvbox" id="cmPv"></div></div>'
+      +'<datalist id="cmNames">'+names.map(function(n){return '<option value="'+E(n)+'">'}).join('')+'</datalist><datalist id="cmProd">'+prods.map(function(n){return '<option value="'+E(n)+'">'}).join('')+'</datalist>';
+    sync();
+  }
+  function sync(){
+    var c=calc(S.m);
+    var set=function(id,v){var e=$(id);if(e)e.textContent=v};set('cmSub',M(c.subtotal));set('cmTot',M(c.total));set('cmDue',M(c.due));
+    var p=$('cmPaid');if(p&&document.activeElement!==p)p.value=S.m.paidAuto?(c.total?c.total.toFixed(2):''):S.m.paid;
+    document.querySelectorAll('#cmRows .cm-ir').forEach(function(r){var i=S.m.items[+r.dataset.i];if(!i)return;var a=r.querySelector('[data-am]');if(a)a.textContent=M(r2((+i.qty||0)*(+i.price||0)))});
+    var pv=$('cmPv');if(pv)try{pv.innerHTML=inv(saleObj(S.m),'CUSTOMER');fit()}catch(e){pv.textContent=''}
+  }
+  function fit(){var pv=$('cmPv'),mm=pv&&pv.querySelector('.memo');if(!mm||!pv.clientWidth)return;mm.style.zoom='';var w=mm.offsetWidth,avail=pv.clientWidth-28;if(w>avail)mm.style.zoom=String(Math.max(.3,avail/w))}
+  window.addEventListener('resize',function(){var m=$('memoModal');if(m&&m.classList.contains('show'))fit()});
+  function priceFor(name){try{var n=String(name||'').trim().toLowerCase();var x=(db.stock||[]).find(function(s){return (s.name+(s.model?' '+s.model:'')).toLowerCase()===n||s.name.toLowerCase()===n});return x?+x.price||0:null}catch(e){return null}}
+  function addRow(focus){S.m.items.push({name:'',note:'',qty:1,price:''});var box=$('cmRows');if(box)box.innerHTML=itemRows();sync();if(focus)setTimeout(function(){var r=document.querySelectorAll('#cmRows .cm-ir');var l=r[r.length-1];if(l)l.querySelector('[data-f=name]').focus()},10)}
+  function valid(){var c=calc(S.m);if(!c.items.length){toast('Add at least one item with a rate.','err');var f=document.querySelector('#cmRows [data-f=name]');if(f)f.focus();return null}return c}
+  function save(silent){
+    if(!valid())return false;
+    var all=load(),m=JSON.parse(JSON.stringify(S.m));m.no=String(m.no||'').trim()||nextNo();
+    if(!m.id){if(all.some(function(x){return x.no===m.no})){toast('Memo no. '+m.no+' is already used. Change it or press New memo.','err');return false}m.id='cm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);m.created=Date.now()}
+    m.updated=Date.now();all=all.filter(function(x){return x.id!==m.id});all.unshift(m);
+    if(!store(all))return false;bump(m.no);S.m=m;
+    if(!silent)toast('Memo '+m.no+' saved');var sv=$('cmSaved');if(sv)sv.innerHTML=savedHtml();
+    var h=document.querySelector('#cmRoot h3 small');if(h)h.textContent='Editing saved memo '+m.no;
+    return true;
+  }
+  function print(m){var x=saleObj(m||S.m);if(!x.items.length){toast('Add at least one item with a rate.','err');return}try{printSaleObj(x)}catch(e){console.error(e);toast('Could not open the print window.','err')}}
+  window.openCustomMemo=function(){render();openActionModal('memoModal')};
+
+  document.addEventListener('input',function(e){
+    var root=$('cmRoot');if(!root||!root.contains(e.target))return;var t=e.target;
+    if(t.id==='cmQ'){S.q=t.value;var sv=$('cmSaved');var pos=t.selectionStart;sv.innerHTML=savedHtml();var q=$('cmQ');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}return}
+    if(t.dataset.k){if(t.dataset.k==='paid'){S.m.paidAuto=false;S.m.paid=t.value}else S.m[t.dataset.k]=t.value;sync();return}
+    var row=t.closest('.cm-ir');if(row&&t.dataset.f){var it=S.m.items[+row.dataset.i];if(!it)return;it[t.dataset.f]=t.value;
+      if(t.dataset.f==='name'){var p=priceFor(t.value);if(p!=null&&!(+it.price>0)){it.price=p;var pi=row.querySelector('[data-f=price]');if(pi)pi.value=p}}
+      sync()}
+  });
+  document.addEventListener('keydown',function(e){
+    var root=$('cmRoot');if(!root||!root.contains(e.target)||e.key!=='Enter')return;var row=e.target.closest('.cm-ir');
+    if(row&&e.target.tagName==='INPUT'){e.preventDefault();var rows=document.querySelectorAll('#cmRows .cm-ir');if(row===rows[rows.length-1])addRow(true);else{var nx=rows[[].indexOf.call(rows,row)+1];if(nx)nx.querySelector('[data-f=name]').focus()}}
+  });
+  document.addEventListener('click',function(e){
+    var root=$('cmRoot');if(!root||!root.contains(e.target))return;var t=e.target;
+    var lg=t.closest('[data-lang]');if(lg){try{setInvLang(lg.dataset.lang)}catch(x){try{invLang=lg.dataset.lang;localStorage.setItem('invLang',invLang)}catch(y){}}root.querySelectorAll('[data-lang]').forEach(function(b){b.classList.toggle('on',b===lg)});sync();return}
+    var d=t.closest('[data-del]');if(d){S.m.items.splice(+d.dataset.del,1);if(!S.m.items.length)S.m.items.push({name:'',note:'',qty:1,price:''});$('cmRows').innerHTML=itemRows();sync();return}
+    var o=t.closest('[data-open]');if(o){var m=load().find(function(x){return x.id===o.dataset.open});if(m){S.m=JSON.parse(JSON.stringify(m));render();var mm=$('memoModal');if(mm)mm.scrollTop=0}return}
+    var pr=t.closest('[data-print]');if(pr){var m2=load().find(function(x){return x.id===pr.dataset.print});if(m2)print(m2);return}
+    var rm=t.closest('[data-rm]');if(rm){var m3=load().find(function(x){return x.id===rm.dataset.rm});if(m3&&confirm('Delete memo '+m3.no+'?')){store(load().filter(function(x){return x.id!==m3.id}));if(S.m.id===m3.id){S.m.id='';}$('cmSaved').innerHTML=savedHtml();toast('Memo '+m3.no+' deleted')}return}
+    var a=t.closest('[data-act]');if(!a)return;var act=a.dataset.act;
+    if(act==='add')addRow(true);
+    else if(act==='full'){S.m.paidAuto=true;var p=$('cmPaid');if(p)p.value='';sync()}
+    else if(act==='save')save(false);
+    else if(act==='print'){if(valid()&&save(true))print()}
+    else if(act==='new'){var c=calc(S.m);if(!S.m.id&&c.items.length&&!confirm('Start a new memo? This one is not saved.'))return;S.m=blank();render();var f=$('cmCust');if(f)f.focus()}
+  });
+  var _oam=window.openActionModal;
+  if(typeof _oam==='function')window.openActionModal=function(id){var r=_oam.apply(this,arguments);if(id==='memoModal'){if(!document.querySelector('#cmRoot .cm-card'))render();setTimeout(fit,60)}return r};
+  try{apHead('memoModal','<svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>','Custom Memo')}catch(e){}
+})();
 </script>
 </body></html>
