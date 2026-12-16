@@ -2982,6 +2982,7 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
     <button class="sb-item" data-page="invoiceHistoryModal" onclick="openInvoiceHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Print Invoice</span></button>
     <button class="sb-item" data-page="memoModal" onclick="openCustomMemo()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><span>Custom Memo</span></button>
     <button class="sb-item" data-page="dailyCashStatementModal" onclick="openDailyCashStatement()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span>Daily Cash Statement</span></button>
+    <button class="sb-item admin-only" data-page="selfExpModal" onclick="openSelfExpense()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/><path d="M16 3l-4 4-4-4"/></svg><span>Self Expense</span></button>
     <button class="sb-item" data-page="stockRegisterModal" onclick="openStockRegisterHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span>Latest Stock Register</span></button>
     <button class="sb-item" data-page="lowStockModal" onclick="openLowStockReport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><span>Low Stock Report</span><em class="sb-badge" id="navLowBadge"></em></button>
     <button class="sb-item admin-only" data-page="biz:due" onclick="openBizPage('due')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 11h5M19.5 8.5v5"/></svg><span>Customers &amp; Due</span></button>
@@ -3367,6 +3368,7 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
   <div class="fu-top"><div class="fu-top-h"><b>Highest dues</b><span id="fuTopSub"></span></div><div class="fu-tw"><table class="fu-t"><thead><tr><th>#</th><th>Customer</th><th>Phone</th><th>Last due</th><th>Waiting</th><th class="r">Due</th></tr></thead><tbody id="fuTopBody"></tbody></table></div></div>
 </div></div>
 <div class="modal" id="memoModal" aria-hidden="true"><div class="modalbox wide-modal"><button class="close" onclick="closeActionModal('memoModal')" aria-label="Close">✕ Close</button><h2>Custom Memo</h2><p class="hint">Write a memo by hand, print it and keep a copy</p><div id="cmRoot"></div></div></div>
+<div class="modal" id="selfExpModal" aria-hidden="true"><div class="modalbox wide-modal"><button class="close" onclick="closeActionModal('selfExpModal')" aria-label="Close">✕ Close</button><h2>Self Expense</h2><p class="hint">Your own expenses — daily, monthly and yearly</p><div id="seRoot"></div></div></div>
 <div class="modal" id="settingsModal" aria-hidden="true"><div class="modalbox"><button class="close" onclick="closeActionModal('settingsModal')" aria-label="Close">✕ Close</button><h2>Settings</h2><p class="hint">Language and theme for this device.</p>
   <div class="gs">
     <div class="gs-sec">Appearance</div>
@@ -8241,7 +8243,7 @@ setupDraggableFab($('billAlertFab'));
    the area beside the sidebar. Only the Bill Alert (and small
    helper dialogs such as the barcode scanner) stay as popups.
    ============================================================ */
-var PAGE_MODALS=['memoModal','followupModal','productModal','salesModal','stockListModal','todaySalesModal','warrantyModal','salesHistoryModal','invoiceHistoryModal','lowStockModal','businessModal','paidHistoryModal','customerHistoryModal','dailyCashModal','dailyCashStatementModal','billAlertModal','stockRegisterModal','dataModal','pwModal','sessionsModal','reconModal','settingsModal'];
+var PAGE_MODALS=['selfExpModal','memoModal','followupModal','productModal','salesModal','stockListModal','todaySalesModal','warrantyModal','salesHistoryModal','invoiceHistoryModal','lowStockModal','businessModal','paidHistoryModal','customerHistoryModal','dailyCashModal','dailyCashStatementModal','billAlertModal','stockRegisterModal','dataModal','pwModal','sessionsModal','reconModal','settingsModal'];
 function closeOtherPages(keep){PAGE_MODALS.forEach(function(id){if(id===keep)return;var m=document.getElementById(id);if(m&&m.classList.contains('show')){m.classList.remove('show');m.setAttribute('aria-hidden','true')}});syncCashOpenClass()}
 function goHome(){
   closeSidebar();
@@ -12248,7 +12250,7 @@ try{Object.assign(window.__CD_BN||(window.__CD_BN={}),{'Sell':'বিক্র�
 var GROUPS=[
  ['', 'home', ['home']],
  ['Sell','sell',['salesModal','todaySalesModal','invoiceHistoryModal','memoModal','salesHistoryModal']],
- ['Cash','cash',['dailyCashModal','reconModal','dailyCashStatementModal']],
+ ['Cash','cash',['dailyCashModal','reconModal','dailyCashStatementModal','selfExpModal']],
  ['Stock','stock',['productModal','stockListModal','stockRegisterModal','lowStockModal']],
  ['Customers','cust',['biz:due','followupModal','biz:purchase','warrantyModal','billAlertModal']],
  ['Manage','manage',['dataModal','sessionsModal']]
@@ -14785,6 +14787,279 @@ mountTools();
   var _oam=window.openActionModal;
   if(typeof _oam==='function')window.openActionModal=function(id){var r=_oam.apply(this,arguments);if(id==='memoModal'){if(!document.querySelector('#cmRoot .cm-card'))render();setTimeout(fit,60)}return r};
   try{apHead('memoModal','<svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>','Custom Memo')}catch(e){}
+})();
+</script>
+<style id="seCss">
+/* ===== Self Expense report (daily · monthly · yearly) ===== */
+#seRoot{--se-c:#b45309;--se-c2:#FDE7C7;font-family:'Inter',system-ui,sans-serif;color:#0f172a;display:flex;flex-direction:column;gap:14px}
+#seRoot .se-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#seRoot .se-k{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;min-width:0}
+#seRoot .se-k i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;background:#FFF4E5}
+#seRoot .se-k small{display:block;font-size:12px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.03em}
+#seRoot .se-k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seRoot .se-k em{display:block;font-style:normal;font-size:12.5px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seRoot .se-k em .up{color:#B91C1C;font-weight:600}#seRoot .se-k em .dn{color:#047857;font-weight:600}
+#seRoot .se-k>div{min-width:0}
+#seRoot .se-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#seRoot .se-seg{display:inline-flex;background:#EEF2F6;border-radius:12px;padding:3px;gap:2px}
+#seRoot .se-seg button{height:36px;padding:0 16px;border:0;border-radius:9px;background:transparent;font:600 13.5px 'Inter',system-ui,sans-serif;color:#334155;cursor:pointer;box-shadow:none}
+#seRoot .se-seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.1),0 0 0 1px #E2E8F0}
+#seRoot .se-nav{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:3px}
+#seRoot .se-nav button{width:34px;height:34px;border:0;border-radius:9px;background:transparent;font-size:18px;cursor:pointer;color:#334155;box-shadow:none;padding:0}
+#seRoot .se-nav button:hover:not(:disabled){background:#F1F5F9}#seRoot .se-nav button:disabled{opacity:.3;cursor:default}
+#seRoot .se-nav b{min-width:120px;text-align:center;font-size:14px}
+#seRoot .se-ck{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#334155;cursor:pointer;user-select:none}
+#seRoot .se-ck input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--se-c)}
+#seRoot .se-sp{flex:1}
+#seRoot .se-btn{height:40px;padding:0 15px;border:1px solid #E2E8F0;border-radius:11px;background:#fff;color:#0f172a;font:600 13.5px 'Inter',system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:none;white-space:nowrap}
+#seRoot .se-btn:hover{background:#F8FAFC}
+#seRoot .se-btn.pri{background:var(--se-c);border-color:var(--se-c);color:#fff}#seRoot .se-btn.pri:hover{filter:brightness(.94)}
+#seRoot .se-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#seRoot .se-add{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:#FFFBF5;border:1px solid #F6D9AE;border-radius:14px;padding:12px}
+#seRoot .se-add.show{display:flex}
+#seRoot .se-add b{font-size:13.5px;margin-right:4px}
+#seRoot .se-add input{height:40px;min-height:0;margin:0;padding:0 12px!important;border:1px solid #E2E8F0!important;border-radius:10px!important;background:#fff!important;font:14px 'Inter',system-ui,sans-serif!important;box-shadow:none!important;color:#0f172a!important}
+#seRoot .se-add input.p{flex:1 1 220px}#seRoot .se-add input.a{width:140px}
+#seRoot .se-add small{flex-basis:100%;font-size:12px;color:#64748B}
+#seRoot .se-add .err{color:#B91C1C}
+#seRoot .se-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
+#seRoot .se-card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:16px;min-width:0}
+#seRoot .se-ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}
+#seRoot .se-ch h3{margin:0;font-size:15.5px;font-weight:700}
+#seRoot .se-ch span{font-size:13px;color:#64748B}
+#seRoot .se-ch span b{color:#0f172a;font-size:15px}
+/* chart: one series, thin bars with rounded data-ends, recessive axis */
+#seRoot .se-chart{position:relative;height:210px;display:flex;align-items:flex-end;gap:2px;padding:0 0 22px 36px;border-bottom:1px solid #E2E8F0;margin-bottom:6px}
+#seRoot .se-chart .gl{position:absolute;left:36px;right:0;border-top:1px dashed #E2E8F0;pointer-events:none}
+#seRoot .se-chart .gl span{position:absolute;left:-36px;width:30px;text-align:right;top:-7px;font-size:10.5px;color:#94A3B8}
+#seRoot .se-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:pointer}
+#seRoot .se-col .bar{width:min(100%,28px);background:var(--se-c);border-radius:4px 4px 0 0;min-height:0;transition:height .25s}
+#seRoot .se-col.zero .bar{background:transparent}
+#seRoot .se-col:hover .bar,#seRoot .se-col.sel .bar{background:#92400E}
+#seRoot .se-col:hover{background:linear-gradient(#0000,#FFF7ED)}
+#seRoot .se-col .lb{position:absolute;bottom:-20px;font-size:10.5px;color:#64748B;white-space:nowrap}
+#seRoot .se-col.sel .lb{color:#0f172a;font-weight:700}
+#seRoot .se-tip{position:absolute;z-index:3;pointer-events:none;background:#0f172a;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;display:none}
+#seRoot .se-tip b{display:block;font-size:13px}
+#seRoot .se-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;margin-top:14px;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}
+#seRoot .se-tbl th{background:var(--t-blue,#1d6bf3);color:#fff;text-align:left;padding:10px 12px;font-size:13px;font-weight:700}
+#seRoot .se-tbl td{padding:9px 12px;border-top:1px solid #EEF2F6}
+#seRoot .se-tbl tr.row{cursor:pointer}#seRoot .se-tbl tr.row:hover td{background:#FFF7ED}
+#seRoot .se-tbl tr.sel td{background:#FFF1E0}
+#seRoot .se-tbl td,#seRoot .se-tbl td b{color:#0f172a}
+#seRoot .se-tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+#seRoot .se-tbl .share{width:30%}
+#seRoot .se-tbl .share i{display:block;height:6px;border-radius:3px;background:var(--se-c);min-width:2px}
+#seRoot .se-tbl tfoot td{font-weight:800;background:#F8FAFC;border-top:1px solid #E2E8F0}
+#seRoot .se-tbl .go{color:#94A3B8;text-align:right;width:24px}
+#seRoot .se-top{list-style:none;margin:0 0 14px;padding:0}
+#seRoot .se-top li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid #EEF2F6;font-size:13.5px}
+#seRoot .se-top li:first-child{border-top:0}
+#seRoot .se-top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#seRoot .se-top li b{font-variant-numeric:tabular-nums}
+#seRoot .se-top li i{grid-column:1/-1;height:5px;border-radius:3px;background:#F1F5F9;overflow:hidden}
+#seRoot .se-top li i u{display:block;height:100%;background:var(--se-c);border-radius:3px}
+#seRoot .se-q{width:100%;height:38px;min-height:0;margin:0 0 8px;padding:0 12px!important;border:1px solid #E2E8F0!important;border-radius:10px!important;font:13.5px 'Inter',system-ui,sans-serif!important;background:#fff!important;box-shadow:none!important}
+#seRoot .se-ent{list-style:none;margin:0;padding:0;border:1px solid #E2E8F0;border-radius:12px;max-height:420px;overflow:auto}
+#seRoot .se-ent li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 12px;border-top:1px solid #EEF2F6}
+#seRoot .se-ent li:first-child{border-top:0}
+#seRoot .se-ent b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#seRoot .se-ent small{display:block;font-size:12px;color:#64748B}
+#seRoot .se-ent .a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#seRoot .se-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;background:#EEF2FF;color:#3730A3;margin-left:6px;vertical-align:1px}
+#seRoot .se-none{padding:22px;text-align:center;color:#64748B;font-size:13.5px;border:1px dashed #E2E8F0;border-radius:12px}
+#seRoot .se-sel{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF7ED;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:13px}
+#seRoot .se-sel button{border:0;background:transparent;color:#B45309;font:600 12.5px 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:none;padding:0}
+@media(max-width:1180px){#seRoot .se-grid{grid-template-columns:1fr}#seRoot .se-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  #selfExpModal .ap-ttl p.hint{display:none}
+  #seRoot .se-k{padding:12px;gap:10px}#seRoot .se-k i{width:36px;height:36px;font-size:16px}#seRoot .se-k b{font-size:18px}#seRoot .se-k small{font-size:10.5px}
+  #seRoot .se-seg{width:100%}#seRoot .se-seg button{flex:1;padding:0 8px}
+  #seRoot .se-nav{flex:1;justify-content:space-between}
+  #seRoot .se-sp{display:none}#seRoot .se-bar .se-btn{flex:1;justify-content:center}
+  #seRoot .se-chart{height:170px}#seRoot .se-col .lb{font-size:9px}
+  #seRoot .se-tbl .share{display:none}
+  #seRoot .se-add input.a{flex:1}
+}
+html[data-theme=dark] #seRoot .se-k,html[data-theme=dark] #seRoot .se-card{background:var(--card,#111827);border-color:var(--line,#253041)}
+html[data-theme=dark] #seRoot{color:var(--ink,#e5e7eb)}
+@media print{#seRoot{display:none}}
+</style>
+<script id="seJs">
+(function(){
+  function $(i){return document.getElementById(i)}
+  function E(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function M(n){try{return money(n)}catch(e){return (+n||0).toFixed(2)}}
+  function r2(n){return Math.round((+n||0)*100)/100}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function tk(){try{return todayKey()}catch(e){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}}
+  var UK='mh_selfexp_ui_v1',ui={};try{ui=JSON.parse(localStorage.getItem(UK)||'{}')||{}}catch(e){}
+  var T=tk(),S={view:ui.view||'daily',ym:T.slice(0,7),y:+T.slice(0,4),bills:ui.bills!==false,sel:null,q:''};
+  function saveUi(){try{localStorage.setItem(UK,JSON.stringify({view:S.view,bills:S.bills}))}catch(e){}}
+
+  /* every self expense: Daily Cash → Self Expense, plus electricity bills marked "Self" (own bills) */
+  function entries(){
+    var out=[],days=(typeof db!=='undefined'&&db&&db.dailyCashByDate)||{};
+    Object.keys(days).forEach(function(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;var d=days[k]||{};
+      (Array.isArray(d.self)?d.self:[]).forEach(function(v){if(v==null||v==='')return;var o=typeof v==='object';var a=+(o?v.amount:v)||0;if(a<=0)return;out.push({date:k,note:(o&&v.note)||'',amount:a,at:+(o&&v.at)||0,by:(o&&v.by)||'',src:'self'})});
+      if(S.bills)(Array.isArray(d.bill)?d.bill:[]).forEach(function(v){if(v&&typeof v==='object'&&v.pay==='self'&&(+v.amount||0)>0)out.push({date:k,note:v.note||'Own electricity bill',amount:+v.amount,at:+v.at||0,by:v.by||'',src:'bill'})});
+    });
+    out.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.at-a.at)});
+    return out;
+  }
+  function sum(list){return r2(list.reduce(function(a,x){return a+x.amount},0))}
+  function dim(ym){var p=ym.split('-');return new Date(+p[0],+p[1],0).getDate()}
+  function shiftYm(ym,n){var p=ym.split('-'),d=new Date(+p[0],+p[1]-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+  function fdate(k){var p=k.split('-');return (+p[2])+' '+MON[+p[1]-1]+' '+p[0]}
+  function wday(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(undefined,{weekday:'short'})}
+  function ymLabel(ym){var p=ym.split('-');return MONL[+p[1]-1]+' '+p[0]}
+
+  /* the periods shown for the current view */
+  function periods(all){
+    var P=[];
+    if(S.view==='daily'){var n=dim(S.ym);for(var d=1;d<=n;d++){var k=S.ym+'-'+String(d).padStart(2,'0');P.push({key:k,label:String(d),full:fdate(k)+' · '+wday(k),items:[],future:k>T})}
+      all.forEach(function(x){if(x.date.slice(0,7)===S.ym){var p=P[+x.date.slice(8)-1];if(p)p.items.push(x)}})}
+    else if(S.view==='monthly'){for(var m=1;m<=12;m++){var ym=S.y+'-'+String(m).padStart(2,'0');P.push({key:ym,label:MON[m-1],full:ymLabel(ym),items:[],future:ym>T.slice(0,7)})}
+      all.forEach(function(x){if(+x.date.slice(0,4)===S.y){P[+x.date.slice(5,7)-1].items.push(x)}})}
+    else{var ys=all.map(function(x){return +x.date.slice(0,4)}),lo=Math.min.apply(null,ys.concat([+T.slice(0,4)])),hi=+T.slice(0,4);
+      for(var y=lo;y<=hi;y++)P.push({key:String(y),label:String(y),full:String(y),items:[],future:false});
+      all.forEach(function(x){var p=P[+x.date.slice(0,4)-lo];if(p)p.items.push(x)})}
+    P.forEach(function(p){p.total=sum(p.items)});return P;
+  }
+  function scopeLabel(){return S.view==='daily'?ymLabel(S.ym):S.view==='monthly'?String(S.y):'All years'}
+  function kpis(all){
+    var ym=T.slice(0,7),y=T.slice(0,4),lm=shiftYm(ym,-1),day=+T.slice(8);
+    var td=sum(all.filter(function(x){return x.date===T})),mo=sum(all.filter(function(x){return x.date.slice(0,7)===ym})),
+        lmo=sum(all.filter(function(x){return x.date.slice(0,7)===lm&&+x.date.slice(8)<=day})),yr=sum(all.filter(function(x){return x.date.slice(0,4)===y}));
+    var ch=lmo>0?Math.round((mo-lmo)/lmo*100):null;
+    var cmp=ch==null?'nothing by this day last month':(ch>=0?'<span class="up">▲ '+ch+'%</span>':'<span class="dn">▼ '+(-ch)+'%</span>')+' vs same days last month';
+    return [['📅','Today',M(td),(function(n){return n+(n===1?' entry':' entries')})(all.filter(function(x){return x.date===T}).length)],['🗓️','This month',M(mo),cmp],
+      ['📆','This year',M(yr),'since 1 Jan '+y],['➗','Daily average',M(r2(mo/Math.max(1,day))),'this month, per day']];
+  }
+  function chart(P){
+    var max=Math.max.apply(null,P.map(function(p){return p.total}).concat([0]));
+    if(!(max>0))return '<div class="se-none">No self expense in '+E(scopeLabel())+'.</div>';
+    var step=niceStep(max),top=Math.ceil(max/step)*step,gl='';
+    for(var v=step;v<=top+0.001;v+=step)gl+='<div class="gl" style="bottom:calc(22px + '+(v/top*100)+'% * (1 - 22/210))"><span>'+fmtShort(v)+'</span></div>';
+    var every=P.length>20?(window.innerWidth<700?5:2):1;
+    return '<div class="se-chart" id="seChart">'+gl+P.map(function(p,i){var h=p.total/top*100;
+      return '<div class="se-col'+(p.total>0?'':' zero')+(S.sel===p.key?' sel':'')+'" data-k="'+p.key+'" data-t="'+E(p.full)+'" data-v="'+E(M(p.total))+'" data-n="'+p.items.length+'"><div class="bar" style="height:'+h+'%"></div><span class="lb">'+((i%every===0||i===P.length-1)?E(p.label):'')+'</span></div>'}).join('')+'<div class="se-tip" id="seTip"></div></div>';
+  }
+  function niceStep(max){var raw=max/4,pw=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/pw;return (n<=1?1:n<=2?2:n<=5?5:10)*pw}
+  function fmtShort(v){return v>=100000?(v/100000).toFixed(v%100000?1:0)+'L':v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':String(Math.round(v))}
+  function table(P){
+    var tot=sum([].concat.apply([],P.map(function(p){return p.items}))),rows=P.filter(function(p){return p.total>0||(S.view!=='daily'&&!p.future)});
+    if(S.view==='daily')rows=rows.slice().reverse();else if(S.view==='yearly')rows=rows.slice().reverse();
+    var head=S.view==='daily'?'Date':S.view==='monthly'?'Month':'Year';
+    if(!rows.length)return '';
+    return '<table class="se-tbl"><thead><tr><th>'+head+'</th><th class="r">Entries</th><th class="r">Total</th><th class="share">Share</th><th></th></tr></thead><tbody>'
+      +rows.map(function(p){return '<tr class="row'+(S.sel===p.key?' sel':'')+'" data-k="'+p.key+'"><td>'+E(p.full)+'</td><td class="r">'+p.items.length+'</td><td class="r"><b>'+M(p.total)+'</b></td><td class="share"><i style="width:'+(tot?p.total/tot*100:0)+'%"></i></td><td class="go">'+(S.view==='daily'?'':'›')+'</td></tr>'}).join('')
+      +'</tbody><tfoot><tr><td>Total · '+E(scopeLabel())+'</td><td class="r">'+P.reduce(function(a,p){return a+p.items.length},0)+'</td><td class="r">'+M(tot)+'</td><td class="share"></td><td></td></tr></tfoot></table>';
+  }
+  function side(P){
+    var pool=S.sel?((P.find(function(p){return p.key===S.sel})||{}).items||[]):[].concat.apply([],P.map(function(p){return p.items}));
+    pool=pool.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.at-a.at)});var q=S.q.trim().toLowerCase(),list=q?pool.filter(function(x){return (x.note+' '+x.date).toLowerCase().indexOf(q)>-1}):pool;
+    var g=new Map();pool.forEach(function(x){var k=(x.note||'(no purpose)').trim().toLowerCase();var e=g.get(k)||{n:x.note||'(no purpose)',t:0,c:0};e.t+=x.amount;e.c++;g.set(k,e)});
+    var top=[].concat(Array.from(g.values())).sort(function(a,b){return b.t-a.t}).slice(0,8),tt=sum(pool);
+    var selP=S.sel&&P.find(function(p){return p.key===S.sel});
+    return (selP?'<div class="se-sel"><span>Showing <b>'+E(selP.full)+'</b> · '+M(selP.total)+'</span><button type="button" data-act="unsel">Show all '+E(scopeLabel())+'</button></div>':'')
+      +'<div class="se-ch"><h3>Top purposes</h3><span>'+E(selP?selP.full:scopeLabel())+'</span></div>'
+      +(top.length?'<ul class="se-top">'+top.map(function(e){return '<li><span data-no-i18n>'+E(e.n)+' <small style="color:#94A3B8">×'+e.c+'</small></span><b>'+M(e.t)+'</b><i><u style="width:'+(tt?e.t/tt*100:0)+'%"></u></i></li>'}).join('')+'</ul>':'<div class="se-none" style="margin-bottom:14px">Nothing here.</div>')
+      +'<div class="se-ch"><h3>Entries</h3><span><b>'+list.length+'</b> · '+M(sum(list))+'</span></div>'
+      +'<input class="se-q" id="seQ" type="search" placeholder="Search purpose…" value="'+E(S.q)+'" autocomplete="off">'
+      +(list.length?'<ul class="se-ent">'+list.slice(0,400).map(function(x){return '<li><div><b data-no-i18n>'+E(x.note||'(no purpose)')+(x.src==='bill'?'<span class="se-tag">⚡ Own bill</span>':'')+'</b><small>'+E(fdate(x.date))+' · '+E(wday(x.date))+(x.at?' · '+new Date(x.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</small></div><span class="a">'+M(x.amount)+'</span></li>'}).join('')+'</ul>':'<div class="se-none">No entries.</div>');
+  }
+  function navLabel(){return S.view==='daily'?ymLabel(S.ym):S.view==='monthly'?String(S.y):'All years'}
+  function canNext(){return S.view==='daily'?S.ym<T.slice(0,7):S.view==='monthly'?S.y<+T.slice(0,4):false}
+  function render(){
+    var root=$('seRoot');if(!root)return;var all=entries(),P=periods(all);
+    if(S.sel&&!P.some(function(p){return p.key===S.sel}))S.sel=null;
+    var addOpen=!!root.querySelector('.se-add.show'),keep=addOpen?{p:($('seAddP')||{}).value||'',a:($('seAddA')||{}).value||''}:null;
+    var scopeTot=sum([].concat.apply([],P.map(function(p){return p.items})));
+    root.innerHTML='<div class="se-kpis">'+kpis(all).map(function(k){return '<div class="se-k"><i>'+k[0]+'</i><div><small>'+k[1]+'</small><b>'+k[2]+'</b><em>'+k[3]+'</em></div></div>'}).join('')+'</div>'
+      +'<div class="se-bar"><div class="se-seg" role="tablist">'+[['daily','Daily'],['monthly','Monthly'],['yearly','Yearly']].map(function(v){return '<button type="button" role="tab" data-view="'+v[0]+'" class="'+(S.view===v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'</div>'
+      +'<div class="se-nav"><button type="button" data-act="prev" aria-label="Previous"'+(S.view==='yearly'?' disabled':'')+'>‹</button><b>'+E(navLabel())+'</b><button type="button" data-act="next" aria-label="Next"'+(canNext()?'':' disabled')+'>›</button></div>'
+      +'<label class="se-ck"><input type="checkbox" id="seBills"'+(S.bills?' checked':'')+'> Include own electricity bills</label><span class="se-sp"></span>'
+      +'<button type="button" class="se-btn pri" data-act="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add expense</button>'
+      +'<button type="button" class="se-btn" data-act="csv"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>'
+      +'<button type="button" class="se-btn" data-act="print"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Print</button></div>'
+      +'<form class="se-add'+(addOpen?' show':'')+'" id="seAdd"><b>Today\'s self expense</b><input class="p" id="seAddP" maxlength="80" placeholder="Purpose — e.g. Lunch, Family, Transport" autocomplete="off" value="'+E(keep?keep.p:'')+'"><input class="a" id="seAddA" type="number" min="0" step=".01" inputmode="decimal" placeholder="৳ Amount" value="'+E(keep?keep.a:'')+'"><button type="submit" class="se-btn pri">Add</button><button type="button" class="se-btn" data-act="addX">Cancel</button><small id="seAddMsg">Saved to today\'s Daily Cash → Self Expense.</small></form>'
+      +'<div class="se-grid"><div class="se-card"><div class="se-ch"><h3>'+(S.view==='daily'?'Daily expense · ':S.view==='monthly'?'Monthly expense · ':'Yearly expense')+E(S.view==='yearly'?'':navLabel())+'</h3><span>Total <b>'+M(scopeTot)+'</b></span></div>'+chart(P)+table(P)+'</div>'
+      +'<div class="se-card">'+side(P)+'</div></div>';
+  }
+  function drill(key){
+    if(S.view==='yearly'){S.view='monthly';S.y=+key;S.sel=null}
+    else if(S.view==='monthly'){S.view='daily';S.ym=key;S.sel=null}
+    else S.sel=S.sel===key?null:key;
+    saveUi();render();
+  }
+  function csv(){
+    var all=entries(),P=periods(all),pool=S.sel?((P.find(function(p){return p.key===S.sel})||{}).items||[]):[].concat.apply([],P.map(function(p){return p.items}));
+    if(!pool.length){try{WS.toast('Nothing to export for '+scopeLabel()+'.','info')}catch(e){}return}
+    var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    var rows=[['Date','Purpose','Type','Amount']].concat(pool.slice().reverse().map(function(x){return [x.date,x.note,x.src==='bill'?'Own electricity bill':'Self expense',x.amount.toFixed(2)]}));
+    rows.push(['','Total','',sum(pool).toFixed(2)]);
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(function(r){return r.map(q).join(',')}).join('\n')],{type:'text/csv'}));
+    a.download='self-expense-'+(S.sel||(S.view==='daily'?S.ym:S.view==='monthly'?S.y:'all'))+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+    try{WS.toast('Exported '+pool.length+(pool.length===1?' entry':' entries'))}catch(e){}
+  }
+  function print(){
+    var all=entries(),P=periods(all),pool=[].concat.apply([],P.map(function(p){return p.items})),tot=sum(pool);
+    var rows=P.filter(function(p){return p.total>0});
+    var g=new Map();pool.forEach(function(x){var k=(x.note||'(no purpose)').trim().toLowerCase();var e=g.get(k)||{n:x.note||'(no purpose)',t:0,c:0};e.t+=x.amount;e.c++;g.set(k,e)});
+    var top=Array.from(g.values()).sort(function(a,b){return b.t-a.t});
+    var head=S.view==='daily'?'Date':S.view==='monthly'?'Month':'Year';
+    var html='<!doctype html><html><head><meta charset="utf-8"><title>Self Expense — '+E(scopeLabel())+'</title><style>body{font:13px/1.45 Arial,sans-serif;color:#111;margin:24px}h1{font-size:18px;margin:0}h2{font-size:14px;margin:18px 0 6px}p{margin:2px 0;color:#444}table{width:100%;border-collapse:collapse;margin-top:6px}th,td{border:1px solid #bbb;padding:5px 8px;text-align:left}th{background:#eee}.r{text-align:right}tfoot td{font-weight:bold;background:#f6f6f6}.cols{display:flex;gap:18px}.cols>div{flex:1}@page{size:A4;margin:14mm}</style></head><body>'
+      +'<h1>MOHAMMADIA LIBRARY &amp; COMPUTER</h1><p><b>Self Expense Report — '+E(scopeLabel())+'</b>'+(S.bills?' (including own electricity bills)':'')+'</p><p>Printed '+E(new Date().toLocaleString())+' · Total <b>'+E(M(tot))+'</b> · '+pool.length+' entries</p>'
+      +'<div class="cols"><div><h2>By '+head.toLowerCase()+'</h2><table><thead><tr><th>'+head+'</th><th class="r">Entries</th><th class="r">Total</th></tr></thead><tbody>'+rows.map(function(p){return '<tr><td>'+E(p.full)+'</td><td class="r">'+p.items.length+'</td><td class="r">'+E(M(p.total))+'</td></tr>'}).join('')+'</tbody><tfoot><tr><td>Total</td><td class="r">'+pool.length+'</td><td class="r">'+E(M(tot))+'</td></tr></tfoot></table></div>'
+      +'<div><h2>By purpose</h2><table><thead><tr><th>Purpose</th><th class="r">Times</th><th class="r">Total</th></tr></thead><tbody>'+top.map(function(e){return '<tr><td>'+E(e.n)+'</td><td class="r">'+e.c+'</td><td class="r">'+E(M(e.t))+'</td></tr>'}).join('')+'</tbody></table></div></div>'
+      +(S.view==='daily'?'<h2>All entries</h2><table><thead><tr><th>Date</th><th>Purpose</th><th class="r">Amount</th></tr></thead><tbody>'+pool.slice().reverse().map(function(x){return '<tr><td>'+E(fdate(x.date))+'</td><td>'+E(x.note||'—')+(x.src==='bill'?' (own bill)':'')+'</td><td class="r">'+E(M(x.amount))+'</td></tr>'}).join('')+'</tbody></table>':'')
+      +'</body></html>';
+    var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+    var d=f.contentWindow.document;d.open();d.write(html);d.close();
+    setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(function(){f.remove()},1500)},150);
+  }
+  function addToday(){
+    var p=($('seAddP').value||'').trim(),a=+$('seAddA').value||0,msg=$('seAddMsg');
+    var bad=function(t,el){msg.textContent=t;msg.className='err';el.focus()};
+    if(!p)return bad('Write the purpose.',$('seAddP'));if(!(a>0))return bad('Enter the amount.',$('seAddA'));
+    var ne=$('scNote_self'),ae=$('scAmt_self'),sm=$('scMsg_self');
+    if(!ne||!ae||typeof scAdd!=='function'){msg.textContent='Open Daily Cash to add it.';msg.className='err';return}
+    ne.value=p;ae.value=a;if(sm){sm.textContent='';sm.className='sc-msg'}
+    scAdd('self');
+    if(ne.value===''){try{WS.toast(M(a)+' self expense added for today')}catch(e){}$('seAddP').value='';$('seAddA').value='';render();var pp=$('seAddP');if(pp)pp.focus();setTimeout(function(){var m=$('selfExpModal');if(m&&m.classList.contains('show'))render()},450)}
+    else{msg.textContent=(sm&&sm.textContent)||'Could not add — try again in a moment.';msg.className='err';ne.value='';ae.value=''}
+  }
+  window.openSelfExpense=function(){if(typeof requireAdmin==='function'&&!requireAdmin('Self Expense'))return;T=tk();openActionModal('selfExpModal')};
+
+  document.addEventListener('click',function(e){
+    var root=$('seRoot');if(!root||!root.contains(e.target))return;var t=e.target;
+    var v=t.closest('[data-view]');if(v){S.view=v.dataset.view;S.sel=null;saveUi();render();return}
+    var col=t.closest('.se-col[data-k],tr.row[data-k]');if(col){drill(col.dataset.k);return}
+    var a=t.closest('[data-act]');if(!a)return;var act=a.dataset.act;
+    if(act==='prev'){if(S.view==='daily')S.ym=shiftYm(S.ym,-1);else if(S.view==='monthly')S.y--;S.sel=null;render()}
+    else if(act==='next'){if(!canNext())return;if(S.view==='daily')S.ym=shiftYm(S.ym,1);else if(S.view==='monthly')S.y++;S.sel=null;render()}
+    else if(act==='unsel'){S.sel=null;render()}
+    else if(act==='csv')csv();else if(act==='print')print();
+    else if(act==='add'){var f=$('seAdd');f.classList.toggle('show');if(f.classList.contains('show'))$('seAddP').focus()}
+    else if(act==='addX'){$('seAdd').classList.remove('show')}
+  });
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='seBills'){S.bills=e.target.checked;saveUi();render()}});
+  document.addEventListener('submit',function(e){if(e.target&&e.target.id==='seAdd'){e.preventDefault();addToday()}});
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='seQ'){S.q=e.target.value;var pos=e.target.selectionStart;render();var q=$('seQ');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}}});
+  /* hover tooltip on each bar */
+  document.addEventListener('mouseover',function(e){var c=e.target.closest&&e.target.closest('#seChart .se-col');var tip=$('seTip');if(!tip)return;if(!c){tip.style.display='none';return}
+    var ch=$('seChart').getBoundingClientRect(),r=c.getBoundingClientRect(),z=parseFloat(getComputedStyle(document.body).zoom)||1;
+    tip.innerHTML='<b>'+E(c.dataset.v)+'</b>'+E(c.dataset.t)+' · '+c.dataset.n+' entr'+(c.dataset.n==='1'?'y':'ies');tip.style.display='block';
+    var bar=c.querySelector('.bar'),br=bar.getBoundingClientRect();var tw=tip.offsetWidth*z,cx=Math.max(tw/2,Math.min(ch.width-tw/2,r.left+r.width/2-ch.left));tip.style.left=(cx/z)+'px';tip.style.top=((Math.min(br.top,r.bottom-24)-ch.top)/z)+'px'});
+  document.addEventListener('mouseleave',function(e){if(e.target&&e.target.id==='seChart'){var tip=$('seTip');if(tip)tip.style.display='none'}},true);
+  /* keep the report current */
+  var _r=window.render;
+  if(typeof _r==='function')window.render=function(){var x=_r.apply(this,arguments);try{var m=$('selfExpModal');if(m&&m.classList.contains('show')){var a=document.activeElement;if(!(a&&a.closest&&a.closest('#seRoot')&&/INPUT/.test(a.tagName)))render()}}catch(e){}return x};
+  var _oam=window.openActionModal;
+  if(typeof _oam==='function')window.openActionModal=function(id){var r=_oam.apply(this,arguments);if(id==='selfExpModal'){T=tk();render()}return r};
+  try{apHead('selfExpModal','<svg viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/><path d="M16 3l-4 4-4-4"/></svg>','Self Expense')}catch(e){}
 })();
 </script>
 </body></html>
