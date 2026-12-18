@@ -44,6 +44,12 @@ class Doc:
             sys.exit('build (%s): expected %d match(es), found %d, for:\n  %s' % (self.name, count, n, old[:160]))
         self.s = self.s.replace(old, new)
 
+    def rep_first(self, old, new):
+        i = self.s.find(old)
+        if i < 0:
+            sys.exit('build (%s): not found: %s' % (self.name, old))
+        self.s = self.s[:i] + new + self.s[i + len(old):]
+
     def rep_last(self, old, new):
         i = self.s.rfind(old)
         if i < 0:
@@ -63,6 +69,11 @@ class Doc:
 
 ICON_HISAB_DASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
 ICON_HISAB_DAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>'
+EYE = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+       'stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>')
+EYE_OFF = ('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+           'stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1'
+           'M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>')
 ICON_BANK = ('<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" '
              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/>'
              '<path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg>')
@@ -81,10 +92,16 @@ def build_pos():
                'async function passwordChangedAt(user){return +(user&&user.passwordUpdatedAt)||0}\n')
 
     # ---- one login page: Shop · Employee · Bank ----
-    d.rep('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Employee</button>',
-          '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Employee</button>\n'
-          '          <button type="button" class="role-btn" id="roleBtnBank" role="tab" aria-selected="false" onclick="selectLoginRole(\'bank\')">'
-          + ICON_BANK + 'Bank</button>')
+    # the login page now has the look of the Shop/Bank (Hisab) app: src/login.html + src/login.css
+    d.rep_func('<!-- ===================== LOGIN SCREEN ===================== -->\n<div id="loginScreen">', '<div class="app" id="mainApp"',
+               '<!-- ===================== LOGIN SCREEN (look of the Shop/Bank app) ===================== -->\n'
+               + open(os.path.join(HERE, 'src', 'login.html'), encoding='utf-8').read() + '\n')
+    d.rep_first('</head>', '<style id="loginNlCss">\n' + open(os.path.join(HERE, 'src', 'login.css'), encoding='utf-8').read() + '</style>\n</head>')
+    d.rep('<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali',
+          '<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">\n'
+          '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali')
+    d.rep("  pwToggleBtn.textContent = inp.type==='password' ? '👁️' : '🙈';",
+          "  pwToggleBtn.innerHTML = inp.type==='password' ? " + repr(EYE) + " : " + repr(EYE_OFF) + ";")
     d.rep("  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock & daily cash — full access.':'Sales & stock — staff access.';",
           "  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock, daily cash & daily hisab — full access.':role==='bank'?'DBBL daily hisab, remittance & bank dashboard.':'Sales & stock — staff access.';\n"
           "  var rb=$('roleBtnBank');if(rb){rb.classList.toggle('active',role==='bank');rb.setAttribute('aria-selected',role==='bank'?'true':'false')}")

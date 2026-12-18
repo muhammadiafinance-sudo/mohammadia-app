@@ -4,6 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>Mohammadia Library & Computer — Pro Offline</title>
 <meta name="theme-color" content="#1a73e8">
@@ -2893,6 +2894,119 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
 })();
 
 </script>
+<style id="loginNlCss">
+/* Login page in the look of the Shop/Bank (Hisab) app — copied from ShopBankHisab/src/theme.css */
+:root{
+  --nl-acc:#1f4a37; --nl-acc2:#16352a; --nl-lime:#dcef8a; --nl-lime2:#c6e163; --nl-tint:#eef2ec;
+  --nl-ink:#1c1f1d; --nl-muted:#6b706c; --nl-faint:#9a9f9b; --nl-line:#e7e7e2; --nl-bg:#f3f3ef; --nl-panel:#fbfbf9; --nl-card:#ffffff;
+  --nl-dep:#2d6b4f; --nl-wd:#e9a36b;
+  --nl-font:'Geist','Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --nl-ease:cubic-bezier(.22,.8,.24,1); --nl-spring:cubic-bezier(.34,1.3,.5,1);
+}
+@keyframes nlRise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes nlFade{from{opacity:0}to{opacity:1}}
+/* ---------- login ---------- */
+html body #loginScreen.nl{display:grid;grid-template-columns:minmax(360px,1fr) minmax(0,1.15fr);min-height:100vh;padding:0;margin:0;
+  background:var(--nl-bg)!important;font-family:var(--nl-font);color:var(--nl-ink);position:relative;-webkit-font-smoothing:antialiased}
+#loginScreen .nl-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:28px;margin:10px;padding:34px 38px;border-radius:22px;
+  background:radial-gradient(120% 80% at 100% 0%,#2b5e47 0%,rgba(43,94,71,0) 60%),linear-gradient(160deg,#1f4a37 0%,#14301f 100%);color:#fff}
+#loginScreen .nl-orb{position:absolute;border-radius:50%;pointer-events:none}
+#loginScreen .nl-orb.o1{width:380px;height:380px;right:-150px;bottom:-140px;background:radial-gradient(circle,rgba(220,239,138,.22),rgba(220,239,138,0) 68%)}
+#loginScreen .nl-orb.o2{display:none}
+#loginScreen .nl-brand{position:relative;display:flex;align-items:center;gap:12px;font-size:17px;font-weight:500;letter-spacing:-.2px}
+#loginScreen .nl-brand b,#loginScreen .nl-mobile-brand b{font-weight:700}
+#loginScreen .nl-logo{width:38px;height:38px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;background:var(--nl-lime);color:var(--nl-acc);flex:none}
+#loginScreen .nl-pitch{position:relative;max-width:440px}
+#loginScreen .nl-pitch h2{margin:0;font-size:42px;line-height:1.08;font-weight:600;letter-spacing:-1.4px}
+#loginScreen .nl-pitch p{margin:16px 0 28px;font-size:15px;line-height:1.6;color:#c4d3ca}
+#loginScreen .nl-feats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#loginScreen .nl-feats li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}
+#loginScreen .nl-feats i{width:34px;height:34px;border-radius:10px;background:rgba(220,239,138,.14);display:flex;align-items:center;justify-content:center;flex:none}
+#loginScreen .nl-feats svg{width:18px;height:18px;fill:none;stroke:var(--nl-lime);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen .nl-feats span{display:flex;flex-direction:column;font-size:13px;color:#b7c7bd;line-height:1.4}
+#loginScreen .nl-feats b{font-size:14px;color:#fff;font-weight:600}
+#loginScreen .nl-hero-foot{position:relative;font-size:12px;color:rgba(255,255,255,.5)}
+/* hero entrance */
+#loginScreen .nl-brand,#loginScreen .nl-pitch h2,#loginScreen .nl-pitch p,#loginScreen .nl-feats li,#loginScreen .nl-hero-foot{animation:nlRise .7s var(--nl-ease) both}
+#loginScreen .nl-pitch h2{animation-delay:.08s}#loginScreen .nl-pitch p{animation-delay:.16s}
+#loginScreen .nl-feats li:nth-child(1){animation-delay:.24s}#loginScreen .nl-feats li:nth-child(2){animation-delay:.31s}#loginScreen .nl-feats li:nth-child(3){animation-delay:.38s}
+#loginScreen .nl-hero-foot{animation-delay:.45s}
+
+#loginScreen .nl-main{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px}
+#loginScreen .nl-card{width:100%;max-width:400px}
+#loginScreen .nl-card>*{animation:nlRise .6s var(--nl-ease) both}
+#loginScreen .nl-card>:nth-child(2){animation-delay:.05s}#loginScreen .nl-card>:nth-child(3){animation-delay:.1s}#loginScreen .nl-card>:nth-child(4){animation-delay:.15s}
+#loginScreen .nl-card>:nth-child(5){animation-delay:.2s}#loginScreen .nl-card>:nth-child(6){animation-delay:.24s}#loginScreen .nl-card>:nth-child(7){animation-delay:.28s}
+#loginScreen .nl-card>:nth-child(n+8){animation-delay:.32s}
+#loginScreen .nl-note{animation:nlFade .8s .4s both}
+#loginScreen .nl-mobile-brand{display:none;align-items:center;gap:10px;font-size:16px;font-weight:500;color:var(--nl-ink);margin-bottom:28px}
+#loginScreen .nl-mobile-brand .nl-logo{background:var(--nl-acc);color:var(--nl-lime);width:34px;height:34px;border-radius:10px}
+#loginScreen .nl-title{margin:0;font-size:30px;font-weight:600;letter-spacing:-.9px;color:var(--nl-ink)}
+#loginScreen .nl-sub{margin:6px 0 26px;font-size:14px;color:var(--nl-muted)}
+#loginScreen .nl-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body #loginScreen .nl-role{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:15px;margin:0;border:1px solid var(--nl-line);border-radius:14px;
+  background:#fff!important;color:var(--nl-ink)!important;font-family:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(28,31,29,.04);
+  transition:border-color .2s,background-color .2s,transform .2s var(--nl-ease)}
+html body #loginScreen .nl-role:hover{border-color:#cfd5cc;transform:translate3d(0,-1px,0)}
+html body #loginScreen .nl-role:active{transform:scale(.98)}
+html body #loginScreen .nl-role.active{border-color:var(--nl-acc);background:var(--nl-tint)!important;box-shadow:0 0 0 3px rgba(31,74,55,.1)}
+#loginScreen .nl-ric{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#f1f1ed;color:var(--nl-muted);transition:background-color .2s,color .2s}
+#loginScreen .nl-role.active .nl-ric{background:var(--nl-acc);color:var(--nl-lime)}
+#loginScreen .nl-ric svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen .nl-check{position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;border:1.5px solid #d6dad3;display:flex;align-items:center;justify-content:center;background:#fff;transition:background-color .2s,border-color .2s}
+#loginScreen .nl-check svg{width:12px;height:12px;fill:none;stroke:var(--nl-acc);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transform:scale(0);transition:transform .3s var(--nl-spring)}
+#loginScreen .nl-role.active .nl-check{background:var(--nl-lime);border-color:var(--nl-lime2)}
+#loginScreen .nl-role.active .nl-check svg{transform:scale(1)}
+#loginScreen .nl-rdesc{margin:10px 2px 22px;min-height:20px;font-size:13px;color:var(--nl-muted)}
+#loginScreen .nl-label{display:block;margin:0 0 7px;font-size:13px;font-weight:600;color:var(--nl-ink)}
+#loginScreen .nl-pw{position:relative}
+#loginScreen .nl-pw-ic{position:absolute;left:14px;top:50%;width:17px;height:17px;transform:translateY(-50%);fill:none;stroke:var(--nl-faint);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+html body #loginScreen .nl-pw input{width:100%;height:48px;margin:0;padding:0 50px 0 42px;border:1px solid var(--nl-line);border-radius:12px;background:#fff!important;color:var(--nl-ink)!important;font-family:inherit;font-size:15px;box-shadow:0 1px 2px rgba(28,31,29,.04);transition:border-color .2s,box-shadow .2s}
+html body #loginScreen .nl-pw input::placeholder{color:#a9ada9}
+html body #loginScreen .nl-pw input:focus{outline:0;border-color:var(--nl-acc);box-shadow:0 0 0 3px rgba(31,74,55,.12)}
+html body #loginScreen .nl-eye{position:absolute;right:5px;top:5px;bottom:5px;width:40px;padding:0;margin:0;border:0;border-radius:9px;background:transparent!important;color:var(--nl-muted)!important;font-size:16px;cursor:pointer;box-shadow:none}
+html body #loginScreen .nl-eye:hover{background:#f1f1ed!important}
+html body #loginScreen .nl-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;margin:18px 0 0;padding:0 18px;border:0;border-radius:12px;
+  background:var(--nl-acc)!important;color:#fff!important;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 6px 16px -8px rgba(31,74,55,.8);transition:transform .15s var(--nl-ease),background-color .2s}
+html body #loginScreen .nl-go:hover{background:#25573f!important}
+html body #loginScreen .nl-go:active{transform:scale(.985)}
+html body #loginScreen .nl-go:disabled{opacity:.8;cursor:default}
+#loginScreen .nl-arrow{width:18px;height:18px;fill:none;stroke:var(--nl-lime);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--nl-ease)}
+#loginScreen .nl-go:hover .nl-arrow{transform:translate3d(3px,0,0)}
+#loginScreen .nl-spin{display:none;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+#loginScreen .nl-spin.show{display:inline-block}
+#loginScreen .nl-spin.show+.nl-arrow{display:none}
+#loginScreen .nl-error{display:none;margin-top:14px;padding:11px 14px;border-radius:12px;background:#fbece9;color:#a8321f;font-size:13.5px;font-weight:500;text-align:center}
+#loginScreen .nl-error.show{display:block;animation:shake .35s}
+#loginScreen .nl-links{margin-top:16px;text-align:center}
+html body #loginScreen .nl-links button{padding:4px 8px;margin:0;border:0;background:none!important;color:var(--nl-acc)!important;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:none}
+html body #loginScreen .nl-links button:hover{text-decoration:underline}
+html body #loginScreen .nl-links button:disabled{color:var(--nl-faint)!important;text-decoration:none;cursor:default}
+#loginScreen .nl-msg{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:13px;font-weight:500;text-align:center}
+#loginScreen .nl-note{display:flex;align-items:center;gap:7px;margin:26px 0 0;font-size:12px;color:var(--nl-faint)}
+#loginScreen .nl-note svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#loginScreen.leaving{animation:nlLeave .32s var(--nl-ease) forwards!important}
+@keyframes nlLeave{to{opacity:0;transform:scale(.985)}}
+@media(max-width:860px){
+  html body #loginScreen.nl{grid-template-columns:1fr}
+  #loginScreen .nl-hero{display:none}
+  #loginScreen .nl-mobile-brand{display:flex}
+  #loginScreen .nl-main{justify-content:flex-start;padding:34px 20px 28px}
+}
+@media(max-width:380px){#loginScreen .nl-title{font-size:26px}#loginScreen .nl-roles{gap:8px}html body #loginScreen .nl-role{padding:13px}}
+
+@media (prefers-reduced-motion:reduce){#loginScreen *{animation:none!important;transition:none!important}}
+html body #loginScreen .nl-pw input{font-size:18px}
+/* three account types in one row */
+#loginScreen .nl-roles.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:420px){html body #loginScreen .nl-roles.three .nl-role{padding:12px 10px}#loginScreen .nl-roles.three .nl-rt{font-size:13.5px}}
+/* the POS dark theme does not restyle this page */
+html[data-theme="dark"] body #loginScreen.nl{background:var(--nl-bg)!important}
+/* the POS bottom menu (phones) appears only after logging in */
+body:has(#loginScreen:not([style*="none"])) .mnav{display:none!important}
+body:has(#loginScreen:not([style*="none"])){padding-bottom:0!important}
+</style>
 </head>
 <body class="booting">
 
@@ -2908,54 +3022,67 @@ span.bnj{font-family:'SutonnyMJ','Noto Sans Bengali',sans-serif!important;font-s
   </div>
 </div>
 
-<!-- ===================== LOGIN SCREEN ===================== -->
-<div id="loginScreen">
-  <header class="bk-top">
-    <div class="bk-brand">
-      <span class="bk-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg></span>
-      <span class="bk-bname">Mohammadia<small>Library &amp; Computer</small></span>
+<!-- ===================== LOGIN SCREEN (look of the Shop/Bank app) ===================== -->
+<div id="loginScreen" class="nl">
+  <aside class="nl-hero" aria-hidden="true">
+    <div class="nl-brand">
+      <span class="nl-logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/><path d="M3 19h18"/></svg></span>
+      <span class="nl-bname">Mohammadia <b>Shop &amp; Bank</b></span>
     </div>
-    <div class="bk-secure"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Secure Login</div>
-  </header>
+    <div class="nl-pitch">
+      <h2>Every taka,<br>counted and safe.</h2>
+      <p>Sales, stock, daily cash and daily hisab for the shop, and the bank booth, in one app.</p>
+      <ul class="nl-feats">
+        <li><i><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></i><span><b>Bank</b>DBBL hisab, dashboard, remittance and forms</span></li>
+        <li><i><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M10 20v-5h4v5"/></svg></i><span><b>Shop</b>Sales, stock, daily cash and the daily hisab sheet</span></li>
+        <li><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></i><span><b>Employee</b>Sales and stock · each login sees only its own data</span></li>
+      </ul>
+    </div>
+    <div class="nl-hero-foot">&copy; 2026 Mohammadia Library &amp; Computer</div>
+    <span class="nl-orb o1"></span><span class="nl-orb o2"></span>
+  </aside>
 
-  <main class="bk-main">
-    <section class="bk-card" aria-labelledby="bkTitle">
-      <div class="bk-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-      <h1 class="bk-title" id="bkTitle">Sign in to your account</h1>
-      <p class="bk-sub" id="bkRoleDesc">Sales, stock &amp; daily cash — full access.</p>
+  <main class="nl-main">
+    <section class="nl-card" aria-labelledby="bkTitle">
+      <div class="nl-mobile-brand"><span class="nl-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/><path d="M3 19h18"/></svg></span>Mohammadia <b>Shop &amp; Bank</b></div>
+      <h1 class="nl-title" id="bkTitle">Welcome back</h1>
+      <p class="nl-sub">Choose your account, then enter its password.</p>
 
-      <div class="bk-field">
-        <label>Account type</label>
-        <div class="bk-seg role-select" role="tablist" aria-label="Account type">
-          <button type="button" class="role-btn active" id="roleBtnAdmin" role="tab" aria-selected="true" onclick="selectLoginRole('admin')">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9v11h16V9"/><path d="M4 9a3 3 0 006 0 3 3 0 006 0 3 3 0 004 0"/><path d="M10 20v-5h4v5"/></svg>Shop</button>
-          <button type="button" class="role-btn" id="roleBtnEmployee" role="tab" aria-selected="false" onclick="selectLoginRole('employee')">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Employee</button>
-          <button type="button" class="role-btn" id="roleBtnBank" role="tab" aria-selected="false" onclick="selectLoginRole('bank')"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg>Bank</button>
-        </div>
+      <div class="nl-roles three" role="tablist" aria-label="Account type">
+        <button type="button" class="nl-role active" id="roleBtnAdmin" role="tab" aria-selected="true" onclick="selectLoginRole('admin')">
+          <span class="nl-ric"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M10 20v-5h4v5"/></svg></span>
+          <span class="nl-rt">Shop</span>
+          <span class="nl-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+        <button type="button" class="nl-role" id="roleBtnEmployee" role="tab" aria-selected="false" onclick="selectLoginRole('employee')">
+          <span class="nl-ric"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span>
+          <span class="nl-rt">Employee</span>
+          <span class="nl-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+        <button type="button" class="nl-role" id="roleBtnBank" role="tab" aria-selected="false" onclick="selectLoginRole('bank')">
+          <span class="nl-ric"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span>
+          <span class="nl-rt">Bank</span>
+          <span class="nl-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+      </div>
+      <p class="nl-rdesc" id="bkRoleDesc">Sales, stock, daily cash &amp; daily hisab — full access.</p>
+
+      <label class="nl-label" for="loginPassword">Password</label>
+      <div class="nl-pw">
+        <svg class="nl-pw-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <button type="button" class="nl-eye" onclick="toggleLoginPw()" id="pwToggleBtn" aria-label="Show or hide password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
 
-      <div class="bk-field">
-        <label for="loginPassword">Password</label>
-        <div class="pw-wrap">
-          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-          <button type="button" class="pw-toggle" onclick="toggleLoginPw()" id="pwToggleBtn" aria-label="Show or hide password">&#128065;</button>
-        </div>
-      </div>
-
-      <button class="login-btn" id="loginBtn" onclick="doLogin()"><span id="loginBtnText">Sign In</span><span class="spinner" id="loginSpinner"></span></button>
-      <div class="login-error" id="loginError" role="alert"></div>
-      <div class="bk-links"><button type="button" id="forgotBtn" onclick="forgotPassword()">Forgot password?</button></div>
-      <div id="forgotMsg" style="display:none;margin-top:12px;padding:10px 13px;border-radius:8px;background:#e6f4ea;color:#188038;font-size:13px;font-weight:600;text-align:center"></div>
-      <div class="login-foot" id="authCloudStatus" style="display:none" aria-hidden="true"></div>
+      <button type="button" class="nl-go" id="loginBtn" onclick="doLogin()"><span id="loginBtnText">Sign In</span><span class="nl-spin" id="loginSpinner"></span><svg class="nl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div class="nl-error" id="loginError" role="alert"></div>
+      <div class="nl-links"><button type="button" id="forgotBtn" onclick="forgotPassword()">Forgot password?</button></div>
+      <div id="forgotMsg" class="nl-msg" style="display:none"></div>
+      <div id="authCloudStatus" style="display:none" aria-hidden="true"></div>
     </section>
-    <p class="bk-note"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Authorised users only. Your connection is encrypted and every sign-in is recorded.</p>
+    <p class="nl-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Authorised users only · encrypted connection</p>
   </main>
-  <footer class="bk-foot">&copy; 2026 Mohammadia Library &amp; Computer</footer>
 </div>
-
-
-
 
 <div class="app" id="mainApp" style="display:none">
 <div id="billTicker" class="bill-ticker no-print" role="alert" aria-live="assertive"><div class="bill-ticker-label"><span class="bill-ticker-dot"></span>Last Date Alert</div><div class="bill-ticker-view"><span class="bill-ticker-track" id="billTickerTrack"></span></div></div>
@@ -3812,7 +3939,7 @@ async function forgotPassword(){
 function toggleLoginPw(){
   const inp=$('loginPassword');
   inp.type = inp.type==='password' ? 'text' : 'password';
-  pwToggleBtn.textContent = inp.type==='password' ? '👁️' : '🙈';
+  pwToggleBtn.innerHTML = inp.type==='password' ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 }
 
 async function doLogin(){
