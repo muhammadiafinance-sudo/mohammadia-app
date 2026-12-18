@@ -166,6 +166,11 @@ def build_pos():
     # the grouped sidebar (Sidebar v2) gets its own "Hisab" section
     d.rep(" ['Manage','manage',['dataModal','sessionsModal']]",
           " ['Hisab','hisab',['hisab:dash','hisab:daily']],\n ['Manage','manage',['dataModal','sessionsModal']]")
+    # no curtain animation when the app opens (login, logout and the bank's pass-through)
+    d.rep('<div id="bootOverlay" class="curtain lift"', '<div id="bootOverlay" class="curtain lift" style="display:none"')
+    d.rep("  const shown=performance.now();if(shown<750){o._wait=1;setTimeout(()=>{o._wait=0;hideBootOverlay()},750-shown);return}\n"
+          "  o.classList.add('open');\n  document.body.classList.add('reveal');",
+          "  o.classList.add('open');o.style.display='none';return;")
     extra = open(os.path.join(HERE, 'src', 'pos-hisab.html'), encoding='utf-8').read()
     d.rep_last('</body>', extra + '\n</body>')
     return d.s

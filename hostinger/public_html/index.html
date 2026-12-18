@@ -3010,7 +3010,7 @@ body:has(#loginScreen:not([style*="none"])){padding-bottom:0!important}
 </head>
 <body class="booting">
 
-<div id="bootOverlay" class="curtain lift" aria-live="polite" aria-label="Loading">
+<div id="bootOverlay" class="curtain lift" style="display:none" aria-live="polite" aria-label="Loading">
   <div class="cv cv3"></div><div class="cv cv2"></div>
   <div class="cv cv1"><div class="cv-in"><div class="cv-brand">mohammadia<b>.</b></div><div class="cv-sub">Library &amp; Computer</div><div class="cv-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
 </div>
@@ -5406,9 +5406,7 @@ function hideBootOverlay(){
   const o=document.getElementById('bootOverlay');
   if(!o||o.classList.contains('open')||o._wait)return;
   /* keep the curtain closed for a moment even when everything loads instantly, so the reveal is seen */
-  const shown=performance.now();if(shown<750){o._wait=1;setTimeout(()=>{o._wait=0;hideBootOverlay()},750-shown);return}
-  o.classList.add('open');
-  document.body.classList.add('reveal');
+  o.classList.add('open');o.style.display='none';return;
   setTimeout(()=>{o.style.display='none'},1150);
   setTimeout(()=>document.body.classList.remove('reveal'),2600);
 }
