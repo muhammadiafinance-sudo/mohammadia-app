@@ -172,7 +172,17 @@ def build_pos():
     d.rep("  const shown=performance.now();if(shown<750){o._wait=1;setTimeout(()=>{o._wait=0;hideBootOverlay()},750-shown);return}\n"
           "  o.classList.add('open');\n  document.body.classList.add('reveal');",
           "  o.classList.add('open');o.style.display='none';return;")
+    # SMS (api/sms.php): settings in the Customers & Due menu, "Send SMS now" in the payment reminder
+    d.rep("   +'<hr><button type=\"button\" data-m=\"perm\">'+ic('lock')+'Permissions</button>'",
+          "   +'<hr><button type=\"button\" data-m=\"sms\">'+ic('message')+'SMS settings</button>'\n   +'<button type=\"button\" data-m=\"perm\">'+ic('lock')+'Permissions</button>'")
+    d.rep("else if(k==='perm')permModal();", "else if(k==='perm')permModal();else if(k==='sms')openSmsSettings();")
+    d.rep("<button type=\"button\" class=\"cd-btn out\" id=\"cdRmSms\">'+ic('message')+'SMS</button>",
+          "<button type=\"button\" class=\"cd-btn pri\" id=\"cdRmGw\">'+ic('message')+'Send SMS now</button><button type=\"button\" class=\"cd-btn out\" id=\"cdRmSms\">'+ic('message')+'Phone SMS</button>")
+    d.rep("  ov.querySelector('#cdRmSms').addEventListener('click',function(){",
+          "  ov.querySelector('#cdRmGw').addEventListener('click',function(){var n=phoneIntl(ph.value);if(!n){toast('Enter a phone number','err');return}var bt=this;bt.disabled=true;smsSendReminder(n,c.name,tx.value,function(){logIt('SMS gateway')});setTimeout(function(){bt.disabled=false},4000)});\n"
+          "  ov.querySelector('#cdRmSms').addEventListener('click',function(){")
     extra = open(os.path.join(HERE, 'src', 'pos-hisab.html'), encoding='utf-8').read()
+    extra += '\n' + open(os.path.join(HERE, 'src', 'pos-sms.html'), encoding='utf-8').read()
     d.rep_last('</body>', extra + '\n</body>')
     return d.s
 

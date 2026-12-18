@@ -10,3 +10,8 @@ const DB_PASS = 'your-database-password';
 /* A long secret of your own (at least 16 characters). It opens setup.php (create the tables, set or
    reset the Shop, Employee and Bank passwords) and the Firebase import page. Keep it private. */
 const SETUP_KEY = 'change-me-to-a-long-random-secret';
+
+/* SMS (Alpha SMS, sms.net.bd). Paste the API key from your Alpha SMS dashboard. Keep it private.
+   SMS_SENDER_ID: leave empty for non-masking; put your approved masking name (e.g. 'Mohammadia') once Alpha approves it. */
+const SMS_API_KEY = '';
+const SMS_SENDER_ID = '';
