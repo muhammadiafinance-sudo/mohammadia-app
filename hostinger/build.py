@@ -166,6 +166,7 @@ def build_pos():
     # the grouped sidebar (Sidebar v2) gets its own "Hisab" section
     d.rep(" ['Manage','manage',['dataModal','sessionsModal']]",
           " ['Hisab','hisab',['hisab:dash','hisab:daily']],\n ['Manage','manage',['dataModal','sessionsModal']]")
+    d.rep('<title>Mohammadia Library & Computer — Pro Offline</title>', '<title>Mohammadia</title>')
     # no curtain animation when the app opens (login, logout and the bank's pass-through)
     d.rep('<div id="bootOverlay" class="curtain lift"', '<div id="bootOverlay" class="curtain lift" style="display:none"')
     d.rep("  const shown=performance.now();if(shown<750){o._wait=1;setTimeout(()=>{o._wait=0;hideBootOverlay()},750-shown);return}\n"
@@ -179,6 +180,7 @@ def build_pos():
 def build_hisab():
     d = Doc(HISAB_SRC, 'ShopBankHisab index.html')
     d.rep(FIREBASE_TAGS, SHIM_TAG)
+    d.rep('<title>Mohammadia Hisab</title>', '<title>Mohammadia</title>')
     # Not signed in (or signed in as Employee): back to the one login page. Never sign the user out from here.
     d.rep("  var role = user ? roleOfUser(user) : null;\n"
           "  if (user && !role) { try { await fbAuth.signOut(); } catch (e) {} user = null; }\n"

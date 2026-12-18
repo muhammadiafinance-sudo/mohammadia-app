@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Mohammadia Library & Computer — Pro Offline",
-  "short_name": "Mohammadia POS",
+  "name": "Mohammadia",
+  "short_name": "Mohammadia",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
