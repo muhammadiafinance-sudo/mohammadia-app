@@ -261,6 +261,37 @@ def build_sunnah():
     # its own login form is never shown: signing in happens on the one login page (index.html)
     d.rep('function showAuthGate(on){', "function showAuthGate(on){if(on){location.replace('./');return}")
     d.rep_first('</head>', '<style>#auth{display:none!important}</style>\n</head>')
+    # ---- Lock Edit (Settings): entries made before the lock can no longer be edited or deleted ----
+    # db.lockAt (ms) syncs like the rest: the latest lock wins on every device.
+    d.rep("resetAt,version:4,openCash:0,pin:pin||null",
+          "resetAt,version:4,openCash:0,pin:pin||null,lockAt:Math.max(a.lockAt||0,b.lockAt||0)")
+    d.rep("  const t=db.txns.find(x=>x.id===id);if(!t||!editable(t))return;",
+          "  const t=db.txns.find(x=>x.id===id);if(!t||!editable(t))return;\n"
+          "  if(isLocked(t))return toast('🔒 Locked — entries before '+lockTxt()+' cannot be edited');")
+    d.rep("  const o=editTx;if(!o||o.type!=='receive')return;",
+          "  const o=editTx;if(!o||o.type!=='receive')return;\n  if(isLocked(o))return toast('🔒 Locked — this entry cannot be deleted');")
+    d.rep("function saveTxn(){",
+          "function saveTxn(){\n  if(editTx&&isLocked(editTx))return toast('🔒 Locked — this entry cannot be edited');")
+    d.rep("    if(!confirm('Replace current data with this backup?'))return;",
+          "    if(db.lockAt)return toast('🔒 Entries are locked — restoring a backup is turned off');\n"
+          "    if(!confirm('Replace current data with this backup?'))return;")
+    d.rep("  if(!confirm('Erase ALL accounts and transactions'",
+          "  if(db.lockAt)return toast('🔒 Entries are locked — erasing is turned off');\n"
+          "  if(!confirm('Erase ALL accounts and transactions'")
+    d.rep('  <div class="box"><div class="st">App Lock PIN</div><div id="pinBox"></div></div>',
+          '  <div class="box"><div class="st">App Lock PIN</div><div id="pinBox"></div></div>\n'
+          '  <div class="box"><div class="st">Lock Edit</div>\n'
+          '    <button class="btn btn-p" style="width:100%" onclick="lockEdits()">🔒 Lock all entries now</button>\n'
+          '    <div id="lockInfo" style="margin-top:8px;font-size:13px;color:var(--muted,#6b7280)"></div></div>')
+    d.rep("function openSettings(){closeMenu();",
+          "function isLocked(t){return !!(db.lockAt&&t&&(t.created||0)<=db.lockAt)}\n"
+          "function lockTxt(){return db.lockAt?new Date(db.lockAt).toLocaleString([], {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}\n"
+          "function renderLockInfo(){const e=$('lockInfo');if(e)e.innerHTML=db.lockAt?'Last locked: <b>'+lockTxt()+'</b><br>Entries made before this cannot be edited or deleted.':'Not locked yet. After locking, the entries made so far cannot be edited or deleted.'}\n"
+          "function lockEdits(){\n"
+          "  if(!confirm('Lock all entries made until now?\\nAfter this they cannot be edited or deleted (on every device). This cannot be undone.'))return;\n"
+          "  db.lockAt=Date.now();save();render();renderLockInfo();toast('🔒 Entries locked');\n"
+          "}\n"
+          "function openSettings(){closeMenu();renderLockInfo();")
     return d.s
 
 

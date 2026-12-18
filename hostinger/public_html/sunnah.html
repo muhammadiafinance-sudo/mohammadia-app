@@ -730,6 +730,9 @@ body.entering #home .row,body.entering #home .sort-row{animation-delay:.26s}body
     <label class="chk" style="background:#f6f7f9;border-color:var(--line);color:var(--text)"><input type="checkbox" id="hideBalInput" onchange="saveHideBal()"> Hide balances</label></div>
   <div class="box"><div class="st">Online Sync</div><div id="syncBox"></div></div>
   <div class="box"><div class="st">App Lock PIN</div><div id="pinBox"></div></div>
+  <div class="box"><div class="st">Lock Edit</div>
+    <button class="btn btn-p" style="width:100%" onclick="lockEdits()">🔒 Lock all entries now</button>
+    <div id="lockInfo" style="margin-top:8px;font-size:13px;color:var(--muted,#6b7280)"></div></div>
   <div class="box"><div class="st">Backup</div>
     <div class="row" style="margin:0"><button class="btn btn-p" style="flex:1" onclick="exportData()">Download</button><button class="btn btn-o" style="flex:1" onclick="$('importFile').click()">Restore</button></div></div>
   <div class="box"><div class="st">App Version</div><div id="verBox"></div></div>
@@ -1511,6 +1514,7 @@ function txnHint(){
 // delete a fund receive entered by mistake; its id is remembered so sync never brings it back
 function deleteEntry(){
   const o=editTx;if(!o||o.type!=='receive')return;
+  if(isLocked(o))return toast('🔒 Locked — this entry cannot be deleted');
   if(!confirm('Delete this Fund Receive of '+tk(o.amount)+'?'+(noSun(o)?'':'\nIt will also be removed from the Sunnah balance.')+'\nThis cannot be undone.'))return;
   db.txns=db.txns.filter(t=>t.id!==o.id);db.deleted=(db.deleted||[]).concat(o.id);
   editTx=null;save();closeTxn();render();toast('Entry deleted');
@@ -1518,6 +1522,7 @@ function deleteEntry(){
 // open a saved remittance, fund receive or Sunnah payment in its form, filled in
 function openEdit(id){
   const t=db.txns.find(x=>x.id===id);if(!t||!editable(t))return;
+  if(isLocked(t))return toast('🔒 Locked — entries before '+lockTxt()+' cannot be edited');
   editTx=t;_editing=true;
   try{
     if(t.type==='receive'){openTxn('receive');$('txnTitle').textContent='Edit Fund Receive';$('tNoSun').checked=noSun(t);}
@@ -1531,6 +1536,7 @@ function openEdit(id){
 }
 document.addEventListener('click',e=>{if(e.target.closest('.tapbal'))return;const r=e.target.closest('[data-tx]');if(r)openEdit(r.dataset.tx);});
 function saveTxn(){
+  if(editTx&&isLocked(editTx))return toast('🔒 Locked — this entry cannot be edited');
   const amt=+$('tAmt').value;if(!amt||amt<=0)return toast('Enter a valid amount');
   const date=$('tDate').value;if(!date)return toast('Select date');
   const t={id:uid(),type:txnType,amount:amt,date,note:$('tNote').value.trim(),created:Date.now(),accId:null};
@@ -1603,7 +1609,14 @@ function toggleAccMenu(e){e.stopPropagation();const o=$('accMenu').classList.con
 function closeMenu(){document.querySelectorAll('.menu.show').forEach(m=>m.classList.remove('show'));}
 function toggleStMenu(e,id){e.stopPropagation();const m=$(id),open=m.classList.contains('show');closeMenu();if(!open)m.classList.add('show');}
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))closeMenu();});
-function openSettings(){closeMenu();$('rateInput').value=db.rate;$('hideBalInput').checked=db.hideBal!==false;renderSync();renderUpdate();$('setModal').classList.add('show');}
+function isLocked(t){return !!(db.lockAt&&t&&(t.created||0)<=db.lockAt)}
+function lockTxt(){return db.lockAt?new Date(db.lockAt).toLocaleString([], {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}
+function renderLockInfo(){const e=$('lockInfo');if(e)e.innerHTML=db.lockAt?'Last locked: <b>'+lockTxt()+'</b><br>Entries made before this cannot be edited or deleted.':'Not locked yet. After locking, the entries made so far cannot be edited or deleted.'}
+function lockEdits(){
+  if(!confirm('Lock all entries made until now?\nAfter this they cannot be edited or deleted (on every device). This cannot be undone.'))return;
+  db.lockAt=Date.now();save();render();renderLockInfo();toast('🔒 Entries locked');
+}
+function openSettings(){closeMenu();renderLockInfo();$('rateInput').value=db.rate;$('hideBalInput').checked=db.hideBal!==false;renderSync();renderUpdate();$('setModal').classList.add('show');}
 function saveRate(){const r=parseFloat($('rateInput').value);if(isNaN(r)||r<0)return toast('Invalid rate');db.rate=r;db.setUpd=Date.now();save();render();toast('Rate saved');}
 async function exportData(){
   closeMenu();
@@ -1621,11 +1634,13 @@ async function exportData(){
 function importData(e){
   closeMenu();const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!d.txns)throw 0;
+    if(db.lockAt)return toast('🔒 Entries are locked — restoring a backup is turned off');
     if(!confirm('Replace current data with this backup?'))return;
     db=Object.assign({rate:2.5,openCash:0},d);migrate();db.accounts.forEach(oneName);save();curAcc=null;closeModal('setModal');goHome();toast('Backup restored');}catch(err){toast('Invalid backup file');}};
   r.readAsText(f);e.target.value='';
 }
 function clearAll(){
+  if(db.lockAt)return toast('🔒 Entries are locked — erasing is turned off');
   if(!confirm('Erase ALL accounts and transactions'+(fbUser?' on every device synced to this login':'')+'? Download a backup first!'))return;
   if(prompt('Type ERASE to confirm')!=='ERASE')return toast('Cancelled');
   db={accounts:[],txns:[],rate:db.rate,openCash:0,version:4,hideBal:db.hideBal,deleted:[],resetAt:Date.now(),setUpd:db.setUpd||0};save();closeModal('setModal');goHome();toast('All data erased');
@@ -1716,7 +1731,7 @@ function mergeDb(a,b){
   return {
     accounts:[...accs.values()].map(x=>oneName(Object.assign({},x))).filter(x=>!dead.has(x.id)&&(x.ts||0)>=resetAt).sort(byKey('ts')),
     txns:[...txs.values()].filter(t=>(t.created||0)>=resetAt&&!dead.has(t.id)).sort(byKey('created')),
-    rate:set.rate!=null?set.rate:2.5,setUpd:set.setUpd||0,deleted:[...dead].sort(),resetAt,version:4,openCash:0,pin:pin||null
+    rate:set.rate!=null?set.rate:2.5,setUpd:set.setUpd||0,deleted:[...dead].sort(),resetAt,version:4,openCash:0,pin:pin||null,lockAt:Math.max(a.lockAt||0,b.lockAt||0)
   };
 }
 const syncJSON=x=>JSON.stringify(mergeDb(x,x));   // canonical form (excludes per-device hideBal)
