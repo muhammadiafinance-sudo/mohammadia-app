@@ -269,7 +269,10 @@ def build_sunnah():
     d.rep('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="sunnah.webmanifest">')
     d.rep('href="icons/favicon-32.png"', 'href="sunnah-icons/favicon-32.png"')
     d.rep('href="icons/apple-touch-icon.png"', 'href="sunnah-icons/apple-touch-icon.png"')
-    d.rep('src="icons/icon-192.png"', 'src="sunnah-icons/icon-192.png"')
+    # splash logo inside the page itself, so it shows even when the icon folder is missing or the path is off
+    import base64
+    logo = base64.b64encode(open(os.path.join(HERE, 'public_html', 'sunnah-icons', 'icon-192.png'), 'rb').read()).decode()
+    d.rep('src="icons/icon-192.png"', 'src="data:image/png;base64,' + logo + '"')
     # its own login form is never shown: signing in happens on the one login page (index.html)
     d.rep('function showAuthGate(on){', "function showAuthGate(on){if(on){location.replace('./');return}")
     d.rep_first('</head>', '<style>#auth{display:none!important}</style>\n</head>')
