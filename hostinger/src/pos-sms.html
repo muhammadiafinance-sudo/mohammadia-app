@@ -43,6 +43,7 @@ html[data-theme="dark"] #smsSet .sb{background:#1f2430;color:#e5e7eb}
   window.smsNote=note;
 
   /* ---------- helpers ---------- */
+  var SHOP='Mohammadia Library & Computer';
   function tk(n){n=Math.round((+n||0)*100)/100;return (n%1?n.toFixed(2):String(n))+' Tk'}
   function phoneOf(name){
     var p='';try{var c=custRegMap().get(khKey(name));p=(c&&c.phone)||''}catch(e){}
@@ -64,12 +65,12 @@ html[data-theme="dark"] #smsSet .sb{background:#1f2430;color:#e5e7eb}
   }
   function msgFor(kind,o,bn){
     var bal=balTxt(netDue(o.name),bn);
-    if(kind==='due')return bn?('Mohammadia: '+o.name+', আপনার নামে '+tk(o.amount)+' বাকি লেখা হয়েছে।'+bal+' ধন্যবাদ।')
-                         :('Mohammadia: Dear '+o.name+', '+tk(o.amount)+' added to your due.'+bal+' Thank you.');
-    if(kind==='sale')return bn?('Mohammadia: '+o.name+', কেনাকাটা '+tk(o.total)+', পরিশোধ '+tk(o.paid)+', বাকি '+tk(o.amount)+'।'+bal+' ধন্যবাদ।')
-                          :('Mohammadia: Dear '+o.name+', purchase '+tk(o.total)+', paid '+tk(o.paid)+', due '+tk(o.amount)+'.'+bal+' Thank you.');
-    return bn?('Mohammadia: '+o.name+', আপনার কাছ থেকে '+tk(o.amount)+' জমা পেয়েছি।'+bal+' ধন্যবাদ।')
-             :('Mohammadia: Dear '+o.name+', we received '+tk(o.amount)+'.'+bal+' Thank you.');
+    if(kind==='due')return bn?(SHOP+': '+o.name+', আপনার নামে '+tk(o.amount)+' বাকি লেখা হয়েছে।'+bal+' ধন্যবাদ।')
+                         :(SHOP+': Dear '+o.name+', '+tk(o.amount)+' added to your due.'+bal+' Thank you.');
+    if(kind==='sale')return bn?(SHOP+': '+o.name+', কেনাকাটা '+tk(o.total)+', পরিশোধ '+tk(o.paid)+', বাকি '+tk(o.amount)+'।'+bal+' ধন্যবাদ।')
+                          :(SHOP+': Dear '+o.name+', purchase '+tk(o.total)+', paid '+tk(o.paid)+', due '+tk(o.amount)+'.'+bal+' Thank you.');
+    return bn?(SHOP+': '+o.name+', আপনার কাছ থেকে '+tk(o.amount)+' জমা পেয়েছি।'+bal+' ধন্যবাদ।')
+             :(SHOP+': Dear '+o.name+', we received '+tk(o.amount)+'.'+bal+' Thank you.');
   }
 
   /* ---------- automatic SMS: collected for a moment per customer, then one SMS ---------- */
@@ -179,7 +180,7 @@ html[data-theme="dark"] #smsSet .sb{background:#1f2430;color:#e5e7eb}
       loadLog();
       b.querySelector('#smsTest').addEventListener('click',function(){
         var to=b.querySelector('#smsTo').value;
-        api('send',{kind:'test',to:to,name:'Test',msg:'Mohammadia: test SMS. It works!'}).then(function(){note('📩 Test SMS sent');loadLog()}).catch(function(e){note('Test failed: '+e.message,true);loadLog()});
+        api('send',{kind:'test',to:to,name:'Test',msg:SHOP+': test SMS. It works!'}).then(function(){note('📩 Test SMS sent');loadLog()}).catch(function(e){note('Test failed: '+e.message,true);loadLog()});
       });
     }
   };

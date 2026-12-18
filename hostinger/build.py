@@ -181,6 +181,11 @@ def build_pos():
     d.rep("  ov.querySelector('#cdRmSms').addEventListener('click',function(){",
           "  ov.querySelector('#cdRmGw').addEventListener('click',function(){var n=phoneIntl(ph.value);if(!n){toast('Enter a phone number','err');return}var bt=this;bt.disabled=true;smsSendReminder(n,c.name,tx.value,function(){logIt('SMS gateway')});setTimeout(function(){bt.disabled=false},4000)});\n"
           "  ov.querySelector('#cdRmSms').addEventListener('click',function(){")
+    # reminder text starts with the shop name (it is the first thing the customer reads in the SMS)
+    d.rep("   ?('প্রিয় '+name+', মোহাম্মাদিয়া লাইব্রেরি এন্ড কম্পিউটারে আপনার বকেয়া '+amt+'। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।')\n"
+          "   :('Dear '+name+', your outstanding balance at Mohammadia Library & Computer is '+amt+'. Kindly pay at your earliest convenience. Thank you.');",
+          "   ?('Mohammadia Library & Computer: প্রিয় '+name+', আপনার বকেয়া '+amt+'। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।')\n"
+          "   :('Mohammadia Library & Computer: Dear '+name+', your outstanding balance is '+amt+'. Kindly pay at your earliest convenience. Thank you.');")
     extra = open(os.path.join(HERE, 'src', 'pos-hisab.html'), encoding='utf-8').read()
     extra += '\n' + open(os.path.join(HERE, 'src', 'pos-sms.html'), encoding='utf-8').read()
     d.rep_last('</body>', extra + '\n</body>')

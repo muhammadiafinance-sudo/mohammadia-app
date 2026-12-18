@@ -11777,8 +11777,8 @@ function auditModal(){
 /* ---------- payment reminder ---------- */
 function remindText(lg,name,amt){
   return lg==='bn'
-   ?('প্রিয় '+name+', মোহাম্মাদিয়া লাইব্রেরি এন্ড কম্পিউটারে আপনার বকেয়া '+amt+'। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।')
-   :('Dear '+name+', your outstanding balance at Mohammadia Library & Computer is '+amt+'. Kindly pay at your earliest convenience. Thank you.');
+   ?('Mohammadia Library & Computer: প্রিয় '+name+', আপনার বকেয়া '+amt+'। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।')
+   :('Mohammadia Library & Computer: Dear '+name+', your outstanding balance is '+amt+'. Kindly pay at your earliest convenience. Thank you.');
 }
 function phoneIntl(p){var d=String(p||'').replace(/\D/g,'');if(/^01\d{9}$/.test(d))return '88'+d;if(/^1\d{9}$/.test(d))return '880'+d;return d}
 function remindModal(key){
@@ -15533,6 +15533,7 @@ html[data-theme="dark"] #smsSet .sb{background:#1f2430;color:#e5e7eb}
   window.smsNote=note;
 
   /* ---------- helpers ---------- */
+  var SHOP='Mohammadia Library & Computer';
   function tk(n){n=Math.round((+n||0)*100)/100;return (n%1?n.toFixed(2):String(n))+' Tk'}
   function phoneOf(name){
     var p='';try{var c=custRegMap().get(khKey(name));p=(c&&c.phone)||''}catch(e){}
@@ -15554,12 +15555,12 @@ html[data-theme="dark"] #smsSet .sb{background:#1f2430;color:#e5e7eb}
   }
   function msgFor(kind,o,bn){
     var bal=balTxt(netDue(o.name),bn);
-    if(kind==='due')return bn?('Mohammadia: '+o.name+', আপনার নামে '+tk(o.amount)+' বাকি লেখা হয়েছে।'+bal+' ধন্যবাদ।')
-                         :('Mohammadia: Dear '+o.name+', '+tk(o.amount)+' added to your due.'+bal+' Thank you.');
-    if(kind==='sale')return bn?('Mohammadia: '+o.name+', কেনাকাটা '+tk(o.total)+', পরিশোধ '+tk(o.paid)+', বাকি '+tk(o.amount)+'।'+bal+' ধন্যবাদ।')
-                          :('Mohammadia: Dear '+o.name+', purchase '+tk(o.total)+', paid '+tk(o.paid)+', due '+tk(o.amount)+'.'+bal+' Thank you.');
-    return bn?('Mohammadia: '+o.name+', আপনার কাছ থেকে '+tk(o.amount)+' জমা পেয়েছি।'+bal+' ধন্যবাদ।')
-             :('Mohammadia: Dear '+o.name+', we received '+tk(o.amount)+'.'+bal+' Thank you.');
+    if(kind==='due')return bn?(SHOP+': '+o.name+', আপনার নামে '+tk(o.amount)+' বাকি লেখা হয়েছে।'+bal+' ধন্যবাদ।')
+                         :(SHOP+': Dear '+o.name+', '+tk(o.amount)+' added to your due.'+bal+' Thank you.');
+    if(kind==='sale')return bn?(SHOP+': '+o.name+', কেনাকাটা '+tk(o.total)+', পরিশোধ '+tk(o.paid)+', বাকি '+tk(o.amount)+'।'+bal+' ধন্যবাদ।')
+                          :(SHOP+': Dear '+o.name+', purchase '+tk(o.total)+', paid '+tk(o.paid)+', due '+tk(o.amount)+'.'+bal+' Thank you.');
+    return bn?(SHOP+': '+o.name+', আপনার কাছ থেকে '+tk(o.amount)+' জমা পেয়েছি।'+bal+' ধন্যবাদ।')
+             :(SHOP+': Dear '+o.name+', we received '+tk(o.amount)+'.'+bal+' Thank you.');
   }
 
   /* ---------- automatic SMS: collected for a moment per customer, then one SMS ---------- */
@@ -15669,7 +15670,7 @@ html[data-theme="dark"] #smsSet .sb{background:#1f2430;color:#e5e7eb}
       loadLog();
       b.querySelector('#smsTest').addEventListener('click',function(){
         var to=b.querySelector('#smsTo').value;
-        api('send',{kind:'test',to:to,name:'Test',msg:'Mohammadia: test SMS. It works!'}).then(function(){note('📩 Test SMS sent');loadLog()}).catch(function(e){note('Test failed: '+e.message,true);loadLog()});
+        api('send',{kind:'test',to:to,name:'Test',msg:SHOP+': test SMS. It works!'}).then(function(){note('📩 Test SMS sent');loadLog()}).catch(function(e){note('Test failed: '+e.message,true);loadLog()});
       });
     }
   };
