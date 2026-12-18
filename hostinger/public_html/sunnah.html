@@ -1636,14 +1636,14 @@ function importData(e){
   r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.accounts||!d.txns)throw 0;
     if(db.lockAt)return toast('🔒 Entries are locked — restoring a backup is turned off');
     if(!confirm('Replace current data with this backup?'))return;
-    db=Object.assign({rate:2.5,openCash:0},d);migrate();db.accounts.forEach(oneName);save();curAcc=null;closeModal('setModal');goHome();toast('Backup restored');}catch(err){toast('Invalid backup file');}};
+    db=Object.assign({rate:2.5,openCash:0},d);db.resetAt=d.resetAt||0;db.resetUpd=Date.now();migrate();db.accounts.forEach(oneName);save();curAcc=null;closeModal('setModal');goHome();toast('Backup restored');}catch(err){toast('Invalid backup file');}};
   r.readAsText(f);e.target.value='';
 }
 function clearAll(){
   if(db.lockAt)return toast('🔒 Entries are locked — erasing is turned off');
   if(!confirm('Erase ALL accounts and transactions'+(fbUser?' on every device synced to this login':'')+'? Download a backup first!'))return;
   if(prompt('Type ERASE to confirm')!=='ERASE')return toast('Cancelled');
-  db={accounts:[],txns:[],rate:db.rate,openCash:0,version:4,hideBal:db.hideBal,deleted:[],resetAt:Date.now(),setUpd:db.setUpd||0};save();closeModal('setModal');goHome();toast('All data erased');
+  db={accounts:[],txns:[],rate:db.rate,openCash:0,version:4,hideBal:db.hideBal,deleted:[],resetAt:Date.now(),resetUpd:Date.now(),setUpd:db.setUpd||0};save();closeModal('setModal');goHome();toast('All data erased');
 }
 
 /* ---------- UI wiring ---------- */
@@ -1719,7 +1719,8 @@ setTimeout(checkUpdate,1500);
 const EMPTY={accounts:[],txns:[]};
 function mergeDb(a,b){
   b=b||EMPTY;
-  const resetAt=Math.max(a.resetAt||0,b.resetAt||0);
+  const rs=(a.resetUpd||b.resetUpd)?((b.resetUpd||0)>(a.resetUpd||0)?b:a):null;
+  const resetAt=rs?(rs.resetAt||0):Math.max(a.resetAt||0,b.resetAt||0),resetUpd=rs?(rs.resetUpd||0):0;
   const dead=new Set([...(a.deleted||[]),...(b.deleted||[])]);
   const accs=new Map();
   [...(a.accounts||[]),...(b.accounts||[])].forEach(x=>{const o=accs.get(x.id);if(!o||(x.upd||x.ts||0)>(o.upd||o.ts||0))accs.set(x.id,x);});
@@ -1731,7 +1732,7 @@ function mergeDb(a,b){
   return {
     accounts:[...accs.values()].map(x=>oneName(Object.assign({},x))).filter(x=>!dead.has(x.id)&&(x.ts||0)>=resetAt).sort(byKey('ts')),
     txns:[...txs.values()].filter(t=>(t.created||0)>=resetAt&&!dead.has(t.id)).sort(byKey('created')),
-    rate:set.rate!=null?set.rate:2.5,setUpd:set.setUpd||0,deleted:[...dead].sort(),resetAt,version:4,openCash:0,pin:pin||null,lockAt:Math.max(a.lockAt||0,b.lockAt||0)
+    rate:set.rate!=null?set.rate:2.5,setUpd:set.setUpd||0,deleted:[...dead].sort(),resetAt,resetUpd,version:4,openCash:0,pin:pin||null,lockAt:Math.max(a.lockAt||0,b.lockAt||0)
   };
 }
 const syncJSON=x=>JSON.stringify(mergeDb(x,x));   // canonical form (excludes per-device hideBal)

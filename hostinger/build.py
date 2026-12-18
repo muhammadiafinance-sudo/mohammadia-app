@@ -292,6 +292,17 @@ def build_sunnah():
           "  db.lockAt=Date.now();save();render();renderLockInfo();toast('🔒 Entries locked');\n"
           "}\n"
           "function openSettings(){closeMenu();renderLockInfo();")
+    # ---- Restore must win over an earlier "Erase All Data" ----
+    # resetAt used to be max() of both sides, so entries in a backup made before an erase were dropped
+    # on every device as soon as it synced. Now the latest reset decision (resetUpd) wins: erase sets it,
+    # restoring a backup sets it too (with the backup's own resetAt).
+    d.rep("  const resetAt=Math.max(a.resetAt||0,b.resetAt||0);",
+          "  const rs=(a.resetUpd||b.resetUpd)?((b.resetUpd||0)>(a.resetUpd||0)?b:a):null;\n"
+          "  const resetAt=rs?(rs.resetAt||0):Math.max(a.resetAt||0,b.resetAt||0),resetUpd=rs?(rs.resetUpd||0):0;")
+    d.rep("deleted:[...dead].sort(),resetAt,version:4", "deleted:[...dead].sort(),resetAt,resetUpd,version:4")
+    d.rep("resetAt:Date.now(),setUpd:db.setUpd||0};", "resetAt:Date.now(),resetUpd:Date.now(),setUpd:db.setUpd||0};")
+    d.rep("    db=Object.assign({rate:2.5,openCash:0},d);migrate();db.accounts.forEach(oneName);save();",
+          "    db=Object.assign({rate:2.5,openCash:0},d);db.resetAt=d.resetAt||0;db.resetUpd=Date.now();migrate();db.accounts.forEach(oneName);save();")
     return d.s
 
 
