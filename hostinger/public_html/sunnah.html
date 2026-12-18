@@ -788,7 +788,7 @@ body.entering #home .row,body.entering #home .sort-row{animation-delay:.26s}body
 </div></div>
 <div class="toast" id="toast"></div>
 
-<script>window.FIREBASE_CONFIG={projectId:'mysql'};</script>
+<script>window.FIREBASE_CONFIG={projectId:'mysql'};window.FBM_API='/api/';</script>
 <script src="js/fbm.js"></script>
 <script src="js/fbmod.js"></script>
 <script>
@@ -1737,8 +1737,15 @@ function mergeDb(a,b){
 }
 const syncJSON=x=>JSON.stringify(mergeDb(x,x));   // canonical form (excludes per-device hideBal)
 function syncRef(){return FB.doc(fbFs,'users',fbUser.uid);}
+var syncRetry=false;
+function loadJs(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(u);document.head.appendChild(s);});}
 function initSync(){
-  if(!window.FIREBASE_CONFIG||!window.FB){syncState='error';syncErr='Sync files missing on the server (js/fbm.js / js/fbmod.js) — data stays on this phone only';setTimeout(()=>{alert('⚠ Online Sync could not start: js/fbm.js or js/fbmod.js did not load.\nEntries you make now stay on this phone only.')},500);return;}
+  if(!window.FB||!window.firebase){
+    if(!syncRetry){syncRetry=true;syncState='syncing';const v='?v='+Date.now();
+      (window.firebase?Promise.resolve():loadJs('/js/fbm.js'+v)).then(()=>window.FB?0:loadJs('/js/fbmod.js'+v)).then(initSync,initSync);return;}
+    const miss=!window.firebase?'js/fbm.js':'js/fbmod.js';
+    syncState='error';syncErr=miss+' did not load — data stays on this phone only';renderSync();
+    setTimeout(()=>{alert('⚠ Online Sync could not start: '+miss+' did not load.\nPage: '+location.href+'\nEntries you make now stay on this phone only.')},300);return;}
   $('auth').classList.add('show');setTimeout(()=>$('auth').classList.add('ready'),8000);
   try{
     const app=FB.initializeApp(window.FIREBASE_CONFIG);fbAuth=FB.getAuth(app);fbFs=FB.getFirestore(app);

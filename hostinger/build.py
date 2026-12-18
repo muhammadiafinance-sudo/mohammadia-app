@@ -253,11 +253,19 @@ def build_sunnah():
     """public_html/sunnah.html <- the Sunnah app (muhammadiafinance-sudo/siam index.html), Sunnah login only."""
     d = Doc(SUNNAH_SRC, 'Sunnah index.html')
     d.rep('<script src="firebase-config.js"></script>\n<script src="vendor/firebase.js"></script>',
-          "<script>window.FIREBASE_CONFIG={projectId:'mysql'};</script>\n" + SHIM_TAG + '\n<script src="js/fbmod.js"></script>')
-    # if the sync scripts did not load, say so (and keep the user from typing into a phone-only copy)
-    d.rep("  if(!window.FIREBASE_CONFIG||!window.FB){syncState='off';return;}",
-          "  if(!window.FIREBASE_CONFIG||!window.FB){syncState='error';syncErr='Sync files missing on the server (js/fbm.js / js/fbmod.js) — data stays on this phone only';"
-          "setTimeout(()=>{alert('⚠ Online Sync could not start: js/fbm.js or js/fbmod.js did not load.\\nEntries you make now stay on this phone only.')},500);return;}")
+          "<script>window.FIREBASE_CONFIG={projectId:'mysql'};window.FBM_API='/api/';</script>\n" + SHIM_TAG + '\n<script src="js/fbmod.js"></script>')
+    # if the sync scripts did not load (old cache, or a URL like /sunnah/ that breaks relative paths),
+    # fetch them again from the site root without cache, then start; warn only if that fails too
+    d.rep("function initSync(){\n  if(!window.FIREBASE_CONFIG||!window.FB){syncState='off';return;}",
+          "var syncRetry=false;\n"
+          "function loadJs(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(u);document.head.appendChild(s);});}\n"
+          "function initSync(){\n"
+          "  if(!window.FB||!window.firebase){\n"
+          "    if(!syncRetry){syncRetry=true;syncState='syncing';const v='?v='+Date.now();\n"
+          "      (window.firebase?Promise.resolve():loadJs('/js/fbm.js'+v)).then(()=>window.FB?0:loadJs('/js/fbmod.js'+v)).then(initSync,initSync);return;}\n"
+          "    const miss=!window.firebase?'js/fbm.js':'js/fbmod.js';\n"
+          "    syncState='error';syncErr=miss+' did not load — data stays on this phone only';renderSync();\n"
+          "    setTimeout(()=>{alert('⚠ Online Sync could not start: '+miss+' did not load.\\nPage: '+location.href+'\\nEntries you make now stay on this phone only.')},300);return;}")
     d.rep('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="sunnah.webmanifest">')
     d.rep('href="icons/favicon-32.png"', 'href="sunnah-icons/favicon-32.png"')
     d.rep('href="icons/apple-touch-icon.png"', 'href="sunnah-icons/apple-touch-icon.png"')
