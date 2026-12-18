@@ -11175,7 +11175,7 @@ function rowMenu(btn,key){
    +'<button type="button" data-r="due">'+ic('arrow-up')+'Add due</button>'
    +'<button type="button" data-r="pay">'+ic('arrow-down')+'Receive payment</button>'
    +'<button type="button" data-r="edit">'+ic('edit')+'Edit customer</button>'
-   +'<hr><button type="button" data-r="remind" '+(c.net>0.009?'':'disabled')+'>'+ic('bell')+'Send reminder</button>'
+   +'<hr><button type="button" data-r="remind" '+(Math.abs(c.net)>0.009?'':'disabled')+'>'+ic('bell')+(c.net<-0.009?'Send advance SMS':'Send reminder')+'</button>'
    +'<button type="button" data-r="stmt">'+ic('printer')+'Print statement</button>');
   p.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(!b||b.disabled)return;var k=b.dataset.r;closePop();
     if(k==='view')openLedger(key);
@@ -11270,7 +11270,7 @@ function ledAfter(name,keep){
   set('cdTabNotes',String(ne.length));set('cdTabLed',String(rows.length));
   var ag=agingItems(key);set('cdTabAging',String(ag.length));
   if(!keep){S.tab='ledger';LS.from='';LS.to='';var f=$('cdFrom'),t=$('cdTo');if(f)f.value='';if(t)t.value='';var m=$('cdMethod');if(m)m.value='cash'}
-  var rem=$('cdRemBtn');if(rem){rem.disabled=!(net>0.009)}
+  var rem=$('cdRemBtn');if(rem){rem.disabled=!(Math.abs(net)>0.009);var rs=rem.querySelector('span');if(rs)rs.textContent=net<-0.009?'Send Advance SMS':'Send Reminder'}
   setTabs();renderLedger();renderPane();
   setForms();updSync();
   if(!keep){var bx=document.querySelector('#customerHistoryModal .pg-body');if(bx)bx.scrollTop=0}
@@ -11379,7 +11379,7 @@ function ledExportMenu(btn){
 function ledMoreMenu(btn){
   var c=curCust(),net=r2(_chDue-_chAdv);
   var p=openPop(btn,
-   '<button type="button" data-m="remind" '+(net>0.009?'':'disabled')+'>'+ic('bell')+'Send payment reminder</button>'
+   '<button type="button" data-m="remind" '+(Math.abs(net)>0.009?'':'disabled')+'>'+ic('bell')+(net<-0.009?'Send advance SMS':'Send payment reminder')+'</button>'
   +'<button type="button" data-m="stmt">'+ic('printer')+'Customer statement</button>'
   +'<button type="button" data-m="pdf">'+ic('file')+'Download PDF report</button>'
   +'<button type="button" data-m="xlsx">'+ic('file-sheet')+'Export ledger (Excel)</button>'
@@ -11775,6 +11775,11 @@ function auditModal(){
 }
 
 /* ---------- payment reminder ---------- */
+function advText(lg,name,amt){
+  return lg==='bn'
+   ?('Mohammadia Library & Computer: প্রিয় '+name+', আমাদের কাছে আপনার অগ্রিম জমা '+amt+'। ধন্যবাদ।')
+   :('Mohammadia Library & Computer: Dear '+name+', you have an advance balance of '+amt+' with us. Thank you.');
+}
 function remindText(lg,name,amt){
   return lg==='bn'
    ?('Mohammadia Library & Computer: প্রিয় '+name+', আপনার বকেয়া '+amt+'। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।')
@@ -11784,15 +11789,16 @@ function phoneIntl(p){var d=String(p||'').replace(/\D/g,'');if(/^01\d{9}$/.test(
 function remindModal(key){
   if(!can('remind'))return denied();
   var c=data().map.get(key);if(!c)return;
-  if(!(c.net>0.009)){toast('This customer has no due to remind about','err');return}
-  var last=notesFor(key).filter(function(n){return n.type==='reminder'})[0],lg=lang(),amt=M(c.net);
-  var ov=overlay(mhead('Payment reminder')
-   +'<div class="cd-mb"><div class="cd-who" style="margin-bottom:14px">'+ava(c.name)+'<div><b data-no-i18n>'+E(c.name)+'</b><small>Outstanding <b class="cd-g">'+amt+'</b>'+(last?' · Last reminder '+fD(last.at):'')+'</small></div></div>'
+  if(!(Math.abs(c.net)>0.009)){toast('This customer has no due or advance','err');return}
+  var adv=c.net<-0.009,mkT=adv?advText:remindText;
+  var last=notesFor(key).filter(function(n){return n.type==='reminder'})[0],lg=lang(),amt=M(Math.abs(c.net));
+  var ov=overlay(mhead(adv?'Advance balance SMS':'Payment reminder')
+   +'<div class="cd-mb"><div class="cd-who" style="margin-bottom:14px">'+ava(c.name)+'<div><b data-no-i18n>'+E(c.name)+'</b><small>'+(adv?'Advance':'Outstanding')+' <b class="cd-g">'+amt+'</b>'+(last?' · Last reminder '+fD(last.at):'')+'</small></div></div>'
    +'<div class="cd-fg"><label class="s3">Phone<input type="tel" id="cdRmPh" value="'+E(c.phone)+'" placeholder="01XXXXXXXXX"></label><label class="s3">Language<div class="cd-seg" id="cdRmLg"><button type="button" data-l="en" class="'+(lg==='en'?'on':'')+'">English</button><button type="button" data-l="bn" class="'+(lg==='bn'?'on':'')+'" data-no-i18n>বাংলা</button></div></label>'
-   +'<label class="s6">Message<textarea id="cdRmTx" class="cd-msg" data-no-i18n>'+E(remindText(lg,c.name,amt))+'</textarea></label></div></div>'
+   +'<label class="s6">Message<textarea id="cdRmTx" class="cd-msg" data-no-i18n>'+E(mkT(lg,c.name,amt))+'</textarea></label></div></div>'
    +'<div class="cd-mf"><button type="button" class="cd-btn out" data-x>Close</button><button type="button" class="cd-btn out" id="cdRmCp">'+ic('copy')+'Copy</button><button type="button" class="cd-btn pri" id="cdRmGw">'+ic('message')+'Send SMS now</button><button type="button" class="cd-btn out" id="cdRmSms">'+ic('message')+'Phone SMS</button><button type="button" class="cd-btn grn" id="cdRmWa">'+ic('phone')+'WhatsApp</button></div>');
   var tx=ov.querySelector('#cdRmTx'),ph=ov.querySelector('#cdRmPh');
-  ov.querySelector('#cdRmLg').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;lg=b.dataset.l;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});tx.value=remindText(lg,c.name,amt)});
+  ov.querySelector('#cdRmLg').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;lg=b.dataset.l;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});tx.value=mkT(lg,c.name,amt)});
   var logIt=function(via){addNote(key,c.name,'reminder','Reminder sent via '+via+': '+tx.value);logAudit('Reminder sent',key,c.name,'','Via '+via);if(_chName&&curKey()===key)ledAfter(_chName,true)};
   ov.querySelector('#cdRmCp').addEventListener('click',function(){var done=function(){logIt('copy');toast('Message copied','ok')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx.value).then(done,function(){tx.select();document.execCommand('copy');done()});else{tx.select();document.execCommand('copy');done()}});
   ov.querySelector('#cdRmGw').addEventListener('click',function(){var n=phoneIntl(ph.value);if(!n){toast('Enter a phone number','err');return}var bt=this;bt.disabled=true;smsSendReminder(n,c.name,tx.value,function(){logIt('SMS gateway')});setTimeout(function(){bt.disabled=false},4000)});

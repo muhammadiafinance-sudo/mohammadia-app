@@ -186,6 +186,29 @@ def build_pos():
           "   :('Dear '+name+', your outstanding balance at Mohammadia Library & Computer is '+amt+'. Kindly pay at your earliest convenience. Thank you.');",
           "   ?('Mohammadia Library & Computer: প্রিয় '+name+', আপনার বকেয়া '+amt+'। অনুগ্রহ করে দ্রুত পরিশোধ করুন। ধন্যবাদ।')\n"
           "   :('Mohammadia Library & Computer: Dear '+name+', your outstanding balance is '+amt+'. Kindly pay at your earliest convenience. Thank you.');")
+    # customers with an ADVANCE can get an SMS too (their balance), not only those with a due
+    d.rep("   +'<hr><button type=\"button\" data-r=\"remind\" '+(c.net>0.009?'':'disabled')+'>'+ic('bell')+'Send reminder</button>'",
+          "   +'<hr><button type=\"button\" data-r=\"remind\" '+(Math.abs(c.net)>0.009?'':'disabled')+'>'+ic('bell')+(c.net<-0.009?'Send advance SMS':'Send reminder')+'</button>'")
+    d.rep("'<button type=\"button\" data-m=\"remind\" '+(net>0.009?'':'disabled')+'>'+ic('bell')+'Send payment reminder</button>'",
+          "'<button type=\"button\" data-m=\"remind\" '+(Math.abs(net)>0.009?'':'disabled')+'>'+ic('bell')+(net<-0.009?'Send advance SMS':'Send payment reminder')+'</button>'")
+    d.rep("var rem=$('cdRemBtn');if(rem){rem.disabled=!(net>0.009)}",
+          "var rem=$('cdRemBtn');if(rem){rem.disabled=!(Math.abs(net)>0.009);var rs=rem.querySelector('span');if(rs)rs.textContent=net<-0.009?'Send Advance SMS':'Send Reminder'}")
+    d.rep("function remindText(lg,name,amt){",
+          "function advText(lg,name,amt){\n  return lg==='bn'\n   ?('Mohammadia Library & Computer: প্রিয় '+name+', আমাদের কাছে আপনার অগ্রিম জমা '+amt+'। ধন্যবাদ।')\n"
+          "   :('Mohammadia Library & Computer: Dear '+name+', you have an advance balance of '+amt+' with us. Thank you.');\n}\nfunction remindText(lg,name,amt){")
+    d.rep("  if(!(c.net>0.009)){toast('This customer has no due to remind about','err');return}\n"
+          "  var last=notesFor(key).filter(function(n){return n.type==='reminder'})[0],lg=lang(),amt=M(c.net);\n"
+          "  var ov=overlay(mhead('Payment reminder')\n"
+          "   +'<div class=\"cd-mb\"><div class=\"cd-who\" style=\"margin-bottom:14px\">'+ava(c.name)+'<div><b data-no-i18n>'+E(c.name)+'</b><small>Outstanding <b class=\"cd-g\">'+amt+'</b>'",
+          "  if(!(Math.abs(c.net)>0.009)){toast('This customer has no due or advance','err');return}\n"
+          "  var adv=c.net<-0.009,mkT=adv?advText:remindText;\n"
+          "  var last=notesFor(key).filter(function(n){return n.type==='reminder'})[0],lg=lang(),amt=M(Math.abs(c.net));\n"
+          "  var ov=overlay(mhead(adv?'Advance balance SMS':'Payment reminder')\n"
+          "   +'<div class=\"cd-mb\"><div class=\"cd-who\" style=\"margin-bottom:14px\">'+ava(c.name)+'<div><b data-no-i18n>'+E(c.name)+'</b><small>'+(adv?'Advance':'Outstanding')+' <b class=\"cd-g\">'+amt+'</b>'")
+    d.rep("<textarea id=\"cdRmTx\" class=\"cd-msg\" data-no-i18n>'+E(remindText(lg,c.name,amt))+'</textarea>",
+          "<textarea id=\"cdRmTx\" class=\"cd-msg\" data-no-i18n>'+E(mkT(lg,c.name,amt))+'</textarea>")
+    d.rep("this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});tx.value=remindText(lg,c.name,amt)});",
+          "this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});tx.value=mkT(lg,c.name,amt)});")
     extra = open(os.path.join(HERE, 'src', 'pos-hisab.html'), encoding='utf-8').read()
     extra += '\n' + open(os.path.join(HERE, 'src', 'pos-sms.html'), encoding='utf-8').read()
     d.rep_last('</body>', extra + '\n</body>')
