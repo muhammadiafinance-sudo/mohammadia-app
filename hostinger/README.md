@@ -23,7 +23,11 @@ Upload everything in `public_html/` to your site's `public_html` folder on Hosti
 | `setup.php` | Creates the database tables and sets or resets the three passwords |
 | `migrate.html` | One-time copy of your old Firebase data into MySQL |
 
-## Put it on Hostinger (one time)
+## Deploy from GitHub
+
+The ready-to-upload files are also in the private repository **`muhammadiafinance-sudo/mohammadia-hostinger`**, at its top level, so Hostinger's **Advanced → Git** can deploy it straight into `public_html`. After rebuilding here, copy `hostinger/public_html/` into that repository (without `api/config.php`) and push to its `main` branch. Its README has the hPanel steps.
+
+## Put it on Hostinger by hand (one time)
 
 1. **Create the database.** In hPanel, go to **Databases → MySQL Databases**. Create a database and a user, and note the database name, user name and password (on Hostinger they look like `u123456789_mohammadia`).
 2. **Upload the files.** In hPanel, go to **Files → File Manager** and open `public_html`. Upload everything inside this repository's `hostinger/public_html/` folder, including the hidden `.htaccess` files.
