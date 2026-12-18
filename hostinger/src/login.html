@@ -10,7 +10,6 @@
       <ul class="nl-feats">
         <li><i><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></i><span><b>Bank</b>DBBL hisab, dashboard, remittance and forms</span></li>
         <li><i><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M10 20v-5h4v5"/></svg></i><span><b>Shop</b>Sales, stock, daily cash and the daily hisab sheet</span></li>
-        <li><i><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></i><span><b>Employee</b>Sales and stock · each login sees only its own data</span></li>
       </ul>
     </div>
     <div class="nl-hero-foot">&copy; 2026 Mohammadia Library &amp; Computer</div>
@@ -23,15 +22,10 @@
       <h1 class="nl-title" id="bkTitle">Welcome back</h1>
       <p class="nl-sub">Choose your account, then enter its password.</p>
 
-      <div class="nl-roles three" role="tablist" aria-label="Account type">
+      <div class="nl-roles" role="tablist" aria-label="Account type">
         <button type="button" class="nl-role active" id="roleBtnAdmin" role="tab" aria-selected="true" onclick="selectLoginRole('admin')">
           <span class="nl-ric"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M10 20v-5h4v5"/></svg></span>
           <span class="nl-rt">Shop</span>
-          <span class="nl-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
-        </button>
-        <button type="button" class="nl-role" id="roleBtnEmployee" role="tab" aria-selected="false" onclick="selectLoginRole('employee')">
-          <span class="nl-ric"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></span>
-          <span class="nl-rt">Employee</span>
           <span class="nl-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
         </button>
         <button type="button" class="nl-role" id="roleBtnBank" role="tab" aria-selected="false" onclick="selectLoginRole('bank')">

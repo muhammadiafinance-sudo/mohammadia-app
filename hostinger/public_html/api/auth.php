@@ -26,7 +26,7 @@ try {
         $st = $db->prepare('SELECT * FROM users WHERE email = ?');
         $st->execute([$email]);
         $u = $st->fetch();
-        if (!$u || !$u['password_hash'] || !password_verify($password, $u['password_hash'])) {
+        if (!$u || !isset(ACCOUNTS[$u['account']]) || !$u['password_hash'] || !password_verify($password, $u['password_hash'])) {
             $db->prepare('INSERT INTO login_failures (ip, at) VALUES (?, ?)')->execute([$ip, time()]);
             usleep(400000);
             fail('auth/invalid-credential', 'Incorrect password', 401);

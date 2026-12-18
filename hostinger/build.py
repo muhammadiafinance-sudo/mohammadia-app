@@ -209,6 +209,9 @@ def build_pos():
           "<textarea id=\"cdRmTx\" class=\"cd-msg\" data-no-i18n>'+E(mkT(lg,c.name,amt))+'</textarea>")
     d.rep("this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});tx.value=remindText(lg,c.name,amt)});",
           "this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});tx.value=mkT(lg,c.name,amt)});")
+    # no Employee login any more: its button is gone from the login page
+    d.rep("  roleBtnEmployee.classList.toggle('active',role==='employee');", "")
+    d.rep("  roleBtnEmployee.setAttribute('aria-selected',role==='employee'?'true':'false');", "")
     extra = open(os.path.join(HERE, 'src', 'pos-hisab.html'), encoding='utf-8').read()
     extra += '\n' + open(os.path.join(HERE, 'src', 'pos-sms.html'), encoding='utf-8').read()
     d.rep_last('</body>', extra + '\n</body>')

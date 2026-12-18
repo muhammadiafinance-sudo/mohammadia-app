@@ -14,11 +14,10 @@ ini_set('serialize_precision', '-1');   // numbers come back exactly as they wer
 const SESSION_COOKIE = 'mh_sess';
 const SESSION_DAYS = 60;
 
-/* The three logins. The emails are only internal names (the login page never shows them);
+/* The two logins (Shop and Bank; the old Employee login is switched off). The emails are only internal names (the login page never shows them);
    they match the role lists already inside the two apps. */
 const ACCOUNTS = [
     'shop'     => ['email' => 'muhammadiafinance+admin@gmail.com',    'label' => 'Shop'],
-    'employee' => ['email' => 'muhammadiafinance+employee@gmail.com', 'label' => 'Employee'],
     'bank'     => ['email' => 'muhammadiafinance+bank@gmail.com',     'label' => 'Bank'],
 ];
 
@@ -89,7 +88,7 @@ function current_user(): ?array
         FROM auth_sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?');
     $st->execute([hash('sha256', $tok), time()]);
     $row = $st->fetch();
-    if (!$row) return null;
+    if (!$row || !isset(ACCOUNTS[$row['account']])) return null;   // a switched-off login (Employee) is signed out
     if (time() - (int) $row['last_seen'] > 3600) {
         $exp = time() + SESSION_DAYS * 86400;
         pdo()->prepare('UPDATE auth_sessions SET last_seen = ?, expires_at = ? WHERE id = ?')->execute([time(), $exp, $row['sid']]);
