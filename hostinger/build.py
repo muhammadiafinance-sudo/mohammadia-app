@@ -85,6 +85,10 @@ def build_pos():
 
     # ---- Firebase -> MySQL ----
     d.rep(FIREBASE_TAGS, SHIM_TAG)
+    # the old Firebase project config is not used any more: remove it
+    d.rep_func("/* 🔥 PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE", "firebase.initializeApp(firebaseConfig);",
+               "/* Data and logins are on this website's own MySQL database (js/fbm.js -> api/), not Firebase. */\n"
+               "const firebaseConfig = { projectId: 'mysql' };\n")
     d.rep("const ROLE_EMAILS = {'muhammadiafinance+admin@gmail.com':'admin','muhammadiafinance+employee@gmail.com':'employee'};",
           "const ROLE_EMAILS = {'muhammadiafinance+admin@gmail.com':'admin','muhammadiafinance+employee@gmail.com':'employee'};\n"
           "const BANK_EMAIL = 'muhammadiafinance+bank@gmail.com';   // Bank login: opens bank.html\n"
@@ -326,7 +330,7 @@ def main():
     hisab = build_hisab()
     sunnah = build_sunnah()
     for name, html in (('index.html', pos), ('bank.html', hisab), ('sunnah.html', sunnah)):
-        if 'gstatic.com/firebasejs' in html or 'vendor/firebase.js' in html:
+        if 'gstatic.com/firebasejs' in html or 'vendor/firebase.js' in html or 'AIza' in html or 'firebaseapp.com' in html:
             sys.exit('build: Firebase SDK still loaded in ' + name)
         open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html)
         print('wrote public_html/%s (%d KB)' % (name, len(html.encode('utf-8')) // 1024))

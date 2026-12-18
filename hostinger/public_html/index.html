@@ -3652,18 +3652,8 @@ body:has(#loginScreen:not([style*="none"])){padding-bottom:0!important}
 <!-- ===================== FIREBASE (Cloud Sync) ===================== -->
 <script src="js/fbm.js"></script>
 <script>
-/* 🔥 PASTE YOUR OWN FIREBASE PROJECT CONFIG HERE
-   Firebase Console → ⚙️ Project settings → General → "Your apps" → Web app → SDK setup and configuration
-   (This config is not secret — it's meant to be public in client code.
-    Real protection comes from your Firestore Security Rules, not from hiding this.) */
-const firebaseConfig = {
-  apiKey: "AIzaSyDCc9RXZKQqK_jHB5iV2cLWmt85yZ4Pd_0",
-  authDomain: "mohammadia-stock.firebaseapp.com",
-  projectId: "mohammadia-stock",
-  storageBucket: "mohammadia-stock.firebasestorage.app",
-  messagingSenderId: "140773236118",
-  appId: "1:140773236118:web:1b408f5610bb58404a51b7"
-};
+/* Data and logins are on this website's own MySQL database (js/fbm.js -> api/), not Firebase. */
+const firebaseConfig = { projectId: 'mysql' };
 firebase.initializeApp(firebaseConfig);
 const fsdb = firebase.firestore();
 // Some networks (mobile carriers, office/campus wifi, ad-blockers) block the
