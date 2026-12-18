@@ -254,6 +254,10 @@ def build_sunnah():
     d = Doc(SUNNAH_SRC, 'Sunnah index.html')
     d.rep('<script src="firebase-config.js"></script>\n<script src="vendor/firebase.js"></script>',
           "<script>window.FIREBASE_CONFIG={projectId:'mysql'};</script>\n" + SHIM_TAG + '\n<script src="js/fbmod.js"></script>')
+    # if the sync scripts did not load, say so (and keep the user from typing into a phone-only copy)
+    d.rep("  if(!window.FIREBASE_CONFIG||!window.FB){syncState='off';return;}",
+          "  if(!window.FIREBASE_CONFIG||!window.FB){syncState='error';syncErr='Sync files missing on the server (js/fbm.js / js/fbmod.js) — data stays on this phone only';"
+          "setTimeout(()=>{alert('⚠ Online Sync could not start: js/fbm.js or js/fbmod.js did not load.\\nEntries you make now stay on this phone only.')},500);return;}")
     d.rep('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="sunnah.webmanifest">')
     d.rep('href="icons/favicon-32.png"', 'href="sunnah-icons/favicon-32.png"')
     d.rep('href="icons/apple-touch-icon.png"', 'href="sunnah-icons/apple-touch-icon.png"')
