@@ -1,0 +1,25 @@
+<style id="hisabHostCss">
+/* The shop's hisab pages (bank.html?embed=…) fill the page area beside the sidebar */
+#hisabModal .modalbox.hisab-host{padding:0!important;overflow:hidden!important;display:flex;flex-direction:column}
+#hisabModal .modalbox.hisab-host>.close{display:none!important}   /* the sidebar is the way out, like the other pages */
+@media(max-width:960px){#hisabModal .modalbox.hisab-host{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}}   /* room for the phone's bottom menu */
+#hisabHostFrame{flex:1 1 auto;display:block;width:100%;height:100%;border:0;background:#f3f3ef}
+</style>
+<script id="hisabHostJs">
+/* Shop login: "Hisab Dashboard" and "Daily Hisab" in the sidebar open the shop hisab pages of
+   bank.html inside this app. Same website and same login, so nothing extra to sign in to. */
+PAGE_MODALS.push('hisabModal');
+(function(){var m=document.getElementById('hisabModal');if(!m)return;m.classList.add('fullpage');   /* a page beside the sidebar, like the others */
+  new MutationObserver(syncNavActive).observe(m,{attributes:true,attributeFilter:['class']})})();
+function openHisabPage(page){
+  if(!requireAdmin(page==='daily'?'Daily Hisab':'Hisab Dashboard'))return;
+  window._hisabPage=page;
+  var f=document.getElementById('hisabHostFrame');
+  var w=null;try{w=f.contentWindow}catch(e){}
+  if(f.getAttribute('data-src')&&w&&typeof w.shopGo==='function'){try{w.shopGo(page)}catch(e){}}
+  else if(!f.getAttribute('data-src')||f.getAttribute('data-src').indexOf('embed='+page)<0&&!(w&&w.shopGo)){var u='bank.html?embed='+page;f.setAttribute('data-src',u);f.src=u}
+  if(typeof closeSidebar==='function')closeSidebar();
+  openActionModal('hisabModal');
+  syncNavActive();
+}
+</script>

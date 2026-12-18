@@ -1,0 +1,32 @@
+{
+  "name": "Sunnah",
+  "short_name": "Sunnah",
+  "description": "Track remittances, incentives, cash and party payments.",
+  "id": "./sunnah",
+  "start_url": "./sunnah.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f4f6",
+  "theme_color": "#0b3d75",
+  "icons": [
+    {
+      "src": "sunnah-icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "sunnah-icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "sunnah-icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
