@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Builds the ONE Mohammadia app for Hostinger (PHP + MySQL) from the two apps.
+
+    python3 hostinger/build.py [path/to/mohammadia-app/index.html] [path/to/ShopBankHisab/index.html]
+
+  * public_html/index.html  <- the POS app (mohammadia-app/index.html)
+        - one login page: Shop · Employee · Bank
+        - Bank goes to bank.html; Shop gets "Hisab Dashboard" and "Daily Hisab" in its sidebar
+  * public_html/bank.html   <- the Bank portal + shop hisab app (ShopBankHisab/index.html)
+        - opened on its own for the Bank login
+        - opened inside the POS (bank.html?embed=daily) for the shop's hisab pages
+
+Firebase is replaced by js/fbm.js, which talks to the PHP API in public_html/api/ (MySQL).
+The source files are only read. Each change below must match exactly once, so if one of
+the apps changes in a way this script does not expect, the build stops and says where.
+"""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'public_html')
+POS_SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'index.html')
+HISAB_SRC = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'src', 'shopbankhisab-index.html')
+
+FIREBASE_TAGS = (
+    '<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>\n'
+    '<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>\n'
+    '<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>'
+)
+SHIM_TAG = '<script src="js/fbm.js"></script>'
+
+
+class Doc:
+    def __init__(self, path, name):
+        if not os.path.exists(path):
+            sys.exit('build: not found: ' + path)
+        self.s = open(path, encoding='utf-8').read()
+        self.name = name
+
+    def rep(self, old, new, count=1):
+        n = self.s.count(old)
+        if n != count:
+            sys.exit('build (%s): expected %d match(es), found %d, for:\n  %s' % (self.name, count, n, old[:160]))
+        self.s = self.s.replace(old, new)
+
+    def rep_last(self, old, new):
+        i = self.s.rfind(old)
+        if i < 0:
+            sys.exit('build (%s): not found: %s' % (self.name, old))
+        self.s = self.s[:i] + new + self.s[i + len(old):]
+
+    def rep_func(self, start, end, new):
+        """Replace from `start` up to (not including) `end`."""
+        i = self.s.find(start)
+        if i < 0 or self.s.count(start) != 1:
+            sys.exit('build (%s): function start not found once: %s' % (self.name, start[:100]))
+        j = self.s.find(end, i)
+        if j < 0:
+            sys.exit('build (%s): function end not found: %s' % (self.name, end[:100]))
+        self.s = self.s[:i] + new + self.s[j:]
+
+
+ICON_HISAB_DASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'
+ICON_HISAB_DAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>'
+ICON_BANK = ('<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" '
+             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/>'
+             '<path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></svg>')
+
+
+def build_pos():
+    d = Doc(POS_SRC, 'POS index.html')
+
+    # ---- Firebase -> MySQL ----
+    d.rep(FIREBASE_TAGS, SHIM_TAG)
+    d.rep("const ROLE_EMAILS = {'muhammadiafinance+admin@gmail.com':'admin','muhammadiafinance+employee@gmail.com':'employee'};",
+          "const ROLE_EMAILS = {'muhammadiafinance+admin@gmail.com':'admin','muhammadiafinance+employee@gmail.com':'employee'};\n"
+          "const BANK_EMAIL = 'muhammadiafinance+bank@gmail.com';   // Bank login: opens bank.html")
+    # when the password was last changed: now from our own server
+    d.rep_func('async function passwordChangedAt(user){', '/* A permanent id for this device',
+               'async function passwordChangedAt(user){return +(user&&user.passwordUpdatedAt)||0}\n')
+
+    # ---- one login page: Shop · Employee · Bank ----
+    d.rep('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Employee</button>',
+          '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Employee</button>\n'
+          '          <button type="button" class="role-btn" id="roleBtnBank" role="tab" aria-selected="false" onclick="selectLoginRole(\'bank\')">'
+          + ICON_BANK + 'Bank</button>')
+    d.rep("  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock & daily cash — full access.':'Sales & stock — staff access.';",
+          "  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock, daily cash & daily hisab — full access.':role==='bank'?'DBBL daily hisab, remittance & bank dashboard.':'Sales & stock — staff access.';\n"
+          "  var rb=$('roleBtnBank');if(rb){rb.classList.toggle('active',role==='bank');rb.setAttribute('aria-selected',role==='bank'?'true':'false')}")
+    d.rep("    const cred=await fbAuth.signInWithEmailAndPassword(emailForRole(loginRoleChoice),pw);",
+          "    if(loginRoleChoice==='bank'){await fbAuth.signInWithEmailAndPassword(BANK_EMAIL,pw);loginPassword.value='';location.href='bank.html';return}\n"
+          "    const cred=await fbAuth.signInWithEmailAndPassword(emailForRole(loginRoleChoice),pw);")
+    d.rep_func('async function forgotPassword(){', 'function toggleLoginPw(){',
+               "async function forgotPassword(){\n"
+               "  const msg=$('forgotMsg');msg.style.display='block';msg.style.background='#fff4d6';msg.style.color='#8a5a00';\n"
+               "  msg.textContent='Ask the shop owner to set a new password on the setup page of this website (setup.php, needs the setup key). A logged-in user can also change it under Change Password.';\n"
+               "}\n")
+    # a signed-in Bank user who opens the shop address goes to the Bank portal
+    d.rep("  let role=user?roleOfUser(user):null;\n  if(user&&!role){try{await fbAuth.signOut()}catch(e){}user=null}",
+          "  if(user&&String(user.email||'').toLowerCase()===BANK_EMAIL){location.replace('bank.html');return}\n"
+          "  let role=user?roleOfUser(user):null;\n  if(user&&!role){try{await fbAuth.signOut()}catch(e){}user=null}")
+
+    # ---- Change Password: type the current and the new password (no email link any more) ----
+    d.rep_func('<p class="hint">For security, a password-change link is sent to the shop\'s Gmail inbox.',
+               '<div class="status" id="pwModalStatus"',
+               '<p class="hint">Change the password of the login you are using now. Every other device of this login is signed out.</p>\n'
+               '<div style="display:grid;gap:10px;max-width:380px">'
+               '<input type="password" id="pwCur" placeholder="Current password" autocomplete="current-password">'
+               '<input type="password" id="pwNew" placeholder="New password (6+ characters)" autocomplete="new-password">'
+               '<input type="password" id="pwNew2" placeholder="New password again" autocomplete="new-password"></div>\n'
+               '<div class="actions" style="margin-top:16px"><button class="green" id="pwSendBtn" onclick="submitPwChange()">🔑 Change password</button></div>\n')
+    d.rep("  const b=$('pwSendBtn');if(b){b.disabled=false;b.textContent='📧 Send password-change link'}",
+          "  const b=$('pwSendBtn');if(b){b.disabled=false;b.textContent='🔑 Change password'}['pwCur','pwNew','pwNew2'].forEach(function(i){var x=$(i);if(x)x.value=''});")
+    d.rep_func('async function submitPwChange(){', "\nconst KEY='mohammadia_final_v4';",
+               "async function submitPwChange(){\n"
+               "  const status=$('pwModalStatus'),btn=$('pwSendBtn');\n"
+               "  const bad=t=>{status.textContent=t;status.style.color='var(--maroon)'};\n"
+               "  const cur=$('pwCur').value,nw=$('pwNew').value,nw2=$('pwNew2').value;\n"
+               "  if(!fbAuth.currentUser)return bad('You are not signed in. Please log in again.');\n"
+               "  if(!cur||!nw)return bad('Type the current and the new password.');\n"
+               "  if(nw.length<6)return bad('The new password must have at least 6 characters.');\n"
+               "  if(nw!==nw2)return bad('The two new passwords are not the same.');\n"
+               "  btn.disabled=true;status.style.color='var(--muted)';status.textContent='Saving…';\n"
+               "  try{\n"
+               "    const r=await fbAuth.changePassword(cur,nw);\n"
+               "    if(fbAuth.currentUser)fbAuth.currentUser.passwordUpdatedAt=r.pwAt||Date.now();\n"
+               "    ['pwCur','pwNew','pwNew2'].forEach(i=>{$(i).value=''});\n"
+               "    status.style.color='#2c5a3e';status.textContent='Password changed. Use the new password from now on.';\n"
+               "  }catch(e){\n"
+               "    const c=(e&&e.code)||'';\n"
+               "    bad(c==='auth/wrong-password'?'The current password is not right.':c==='auth/weak-password'?'The new password is too short.':c==='auth/network-request-failed'||c==='unavailable'?'No internet connection.':'Could not change the password'+(c?' ('+c+')':'')+'.');\n"
+               "  }\n"
+               "  btn.disabled=false;\n"
+               "}\n")
+
+    # ---- Shop sidebar: the shop's hisab pages (from bank.html) ----
+    d.rep('    <div class="sb-group admin-only">Manage</div>',
+          '    <button class="sb-item admin-only" data-page="hisab:dash" onclick="openHisabPage(\'dash\')">' + ICON_HISAB_DASH + '<span>Hisab Dashboard</span></button>\n'
+          '    <button class="sb-item admin-only" data-page="hisab:daily" onclick="openHisabPage(\'daily\')">' + ICON_HISAB_DAY + '<span>Daily Hisab</span></button>\n'
+          '    <div class="sb-group admin-only">Manage</div>')
+    d.rep('<div class="modal" id="selfExpModal" aria-hidden="true">',
+          '<div class="modal" id="hisabModal" aria-hidden="true"><div class="modalbox wide-modal hisab-host">'
+          '<button class="close" onclick="closeActionModal(\'hisabModal\')" aria-label="Close">✕ Close</button>'
+          '<iframe id="hisabHostFrame" title="Shop hisab"></iframe></div></div>\n'
+          '<div class="modal" id="selfExpModal" aria-hidden="true">')
+    d.rep("if(cur==='businessModal')cur='biz:'+(window._bizPage||'due');",
+          "if(cur==='hisabModal')cur='hisab:'+(window._hisabPage||'dash');if(cur==='businessModal')cur='biz:'+(window._bizPage||'due');")
+    # the grouped sidebar (Sidebar v2) gets its own "Hisab" section
+    d.rep(" ['Manage','manage',['dataModal','sessionsModal']]",
+          " ['Hisab','hisab',['hisab:dash','hisab:daily']],\n ['Manage','manage',['dataModal','sessionsModal']]")
+    extra = open(os.path.join(HERE, 'src', 'pos-hisab.html'), encoding='utf-8').read()
+    d.rep_last('</body>', extra + '\n</body>')
+    return d.s
+
+
+def build_hisab():
+    d = Doc(HISAB_SRC, 'ShopBankHisab index.html')
+    d.rep(FIREBASE_TAGS, SHIM_TAG)
+    # Not signed in (or signed in as Employee): back to the one login page. Never sign the user out from here.
+    d.rep("  var role = user ? roleOfUser(user) : null;\n"
+          "  if (user && !role) { try { await fbAuth.signOut(); } catch (e) {} user = null; }\n"
+          "  if (user && role) { enterApp(role, false); return; }",
+          "  var role = user ? roleOfUser(user) : null;\n"
+          "  if (window.HISAB_EMBED && role !== 'admin') { setupNotice('Shop login only', 'The shop hisab pages are for the Shop login.'); return; }\n"
+          "  if (user && role) { enterApp(role, false); return; }\n"
+          "  if (!window.HISAB_EMBED) { location.replace('./'); return; }")
+    # logging out of the Bank portal goes back to the login page
+    d.rep("  var done = function () { location.reload(); };", "  var done = function () { location.replace('./'); };")
+    # embedded in the POS: show only the asked page, without this app's own sidebar
+    d.rep("  if (window.startShopApp) window.startShopApp();               // dashboard · Daily Hisab · Shopon · Modina",
+          "  if (window.startShopApp) window.startShopApp();               // dashboard · Daily Hisab · Shopon · Modina\n"
+          "  if (window.HISAB_EMBED && window.shopGo) window.shopGo(window.HISAB_EMBED);")
+    embed = open(os.path.join(HERE, 'src', 'hisab-embed.html'), encoding='utf-8').read()
+    d.rep('<script src="config.js"></script>', '<script src="config.js"></script>\n' + embed)
+    return d.s
+
+
+def main():
+    pos = build_pos()
+    hisab = build_hisab()
+    for name, html in (('index.html', pos), ('bank.html', hisab)):
+        if 'gstatic.com/firebasejs' in html:
+            sys.exit('build: Firebase SDK still loaded in ' + name)
+        open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html)
+        print('wrote public_html/%s (%d KB)' % (name, len(html.encode('utf-8')) // 1024))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,8 @@
+# Only the PHP endpoints are reachable; the schema and sample config are not.
+<FilesMatch "\.(sql|md|txt|log)$">
+  Require all denied
+</FilesMatch>
+<Files "config.sample.php">
+  Require all denied
+</Files>
+Options -Indexes

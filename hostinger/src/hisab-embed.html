@@ -1,0 +1,13 @@
+<script>
+/* bank.html?embed=dash | bank.html?embed=daily : one of the shop's hisab pages, shown inside the POS
+   (Shop login). Without ?embed this page is the Bank portal. */
+(function () {
+  var m = /[?&]embed=(dash|daily)(?:&|$)/.exec(location.search);
+  window.HISAB_EMBED = m ? m[1] : null;
+  if (m) document.documentElement.classList.add('hisab-embed');
+})();
+</script>
+<style>
+html.hisab-embed #shopApp .sp-side,html.hisab-embed #shopApp .sp-scrim,html.hisab-embed #shopApp .sp-burger,html.hisab-embed #installBtn{display:none!important}
+html.hisab-embed #loginScreen{display:none!important}
+</style>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Copy Firebase data to MySQL — Mohammadia</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;color:#111827}
+.box{max-width:640px;margin:32px auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:24px}
+h1{font-size:20px;margin:0 0 6px}h2{font-size:16px;margin:22px 0 4px}p,li{color:#4b5563;font-size:14px;line-height:1.5}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}small{color:#6b7280;font-weight:400}
+input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:15px}
+button{margin-top:12px;padding:10px 16px;border:0;border-radius:8px;background:#1a73e8;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.step{border:1px solid #e5e7eb;border-radius:10px;padding:4px 16px 16px;margin-top:14px}
+#log{margin-top:18px;background:#0f172a;color:#d1fae5;border-radius:10px;padding:12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-height:320px;overflow:auto}
+.warn{background:#fff4d6;color:#8a5a00;padding:10px 12px;border-radius:8px;font-size:14px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
+</head>
+<body><div class="box">
+<h1>Copy the Firebase data into MySQL</h1>
+<p>Use this once, when moving to Hostinger. It reads your data from the two old Firebase projects (with the old Firebase passwords) and saves it into this website's MySQL database. Firebase is only read, never changed. Running a step again copies it again (same documents are overwritten with the Firebase copy).</p>
+<p class="warn">Do this before you start using the new website for real work: copied documents replace what is in MySQL under the same name (for example the shop's stock and cash document).</p>
+
+<label>Setup key <small>(SETUP_KEY in api/config.php)</small></label>
+<input type="password" id="key" autocomplete="off">
+
+<div class="step">
+<h2>1 · Shop POS <small>(Firebase project mohammadia-stock)</small></h2>
+<p>Stock, daily cash, customers, settings, every sale and the warranty list.</p>
+<label>Old Firebase password of the <b>Shop</b> login</label>
+<input type="password" id="pwShop" autocomplete="off">
+<button type="button" id="b1" onclick="run(1)">Copy shop POS data</button>
+</div>
+
+<div class="step">
+<h2>2 · Bank <small>(Firebase project bahi-436c2)</small></h2>
+<p>DBBL Daily Hisab, remittance and bank forms (and their trash).</p>
+<label>Old Firebase password of the <b>Bank</b> login of the Hisab app</label>
+<input type="password" id="pwBank" autocomplete="off">
+<button type="button" id="b2" onclick="run(2)">Copy bank data</button>
+</div>
+
+<div class="step">
+<h2>3 · Shop Daily Hisab <small>(Firebase project bahi-436c2)</small></h2>
+<p>The shop Daily Hisab days (and trash), and the Shopon / Modina hisab.</p>
+<label>Old Firebase password of the <b>Shop</b> login of the Hisab app</label>
+<input type="password" id="pwHisab" autocomplete="off">
+<button type="button" id="b3" onclick="run(3)">Copy shop hisab data</button>
+</div>
+
+<div id="log">Ready.</div>
+<p style="margin-top:14px">When all three are done, open <a href="./">the app</a>. You can delete this file (migrate.html) from the server afterwards.</p>
+</div>
+<script>
+/* The two old Firebase projects (their configs are public; the passwords protect the data). */
+var POS_CFG = { apiKey: "AIzaSyDCc9RXZKQqK_jHB5iV2cLWmt85yZ4Pd_0", authDomain: "mohammadia-stock.firebaseapp.com", projectId: "mohammadia-stock", storageBucket: "mohammadia-stock.firebasestorage.app", messagingSenderId: "140773236118", appId: "1:140773236118:web:1b408f5610bb58404a51b7" };
+var HISAB_CFG = { apiKey: "AIzaSyBs1LNBo6dike00ziFUdggkEjWkLIHghnY", authDomain: "bahi-436c2.firebaseapp.com", projectId: "bahi-436c2", storageBucket: "bahi-436c2.firebasestorage.app", messagingSenderId: "77576875080", appId: "1:77576875080:web:627edf58787bbaa655fc7d" };
+var ROOT = 'mohammadia_library/main_db';
+var STEPS = {
+  1: { cfg: POS_CFG, app: 'pos', email: 'muhammadiafinance+admin@gmail.com', pw: 'pwShop', mainDoc: true, cols: ['sales', 'warranty'] },
+  2: { cfg: HISAB_CFG, app: 'hisab-bank', email: 'muhammadiafinance+bank@gmail.com', pw: 'pwBank', cols: ['hisab_dbbl', 'hisab_dbbl_trash'] },
+  3: { cfg: HISAB_CFG, app: 'hisab-shop', email: 'muhammadiafinance+shop@gmail.com', pw: 'pwHisab', cols: ['hisab_daily', 'hisab_daily_trash', 'sm_months', 'sm_config'] }
+};
+function log(t) { var l = document.getElementById('log'); l.textContent += '\n' + t; l.scrollTop = l.scrollHeight; }
+
+/* Firestore values -> the JSON the new server keeps (dates become {"__ts": milliseconds}) */
+function conv(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (v instanceof firebase.firestore.Timestamp) return { __ts: v.toMillis() };
+  if (v instanceof Date) return { __ts: v.getTime() };
+  if (Array.isArray(v)) return v.map(conv);
+  if (v instanceof firebase.firestore.DocumentReference) return v.path;
+  if (v instanceof firebase.firestore.GeoPoint) return { latitude: v.latitude, longitude: v.longitude };
+  var o = {}; for (var k in v) o[k] = conv(v[k]); return o;
+}
+async function send(docs) {
+  for (var i = 0; i < docs.length; i += 150) {
+    var part = docs.slice(i, i + 150);
+    var r = await fetch('api/data.php', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-App': 'mohammadia', 'X-Setup-Key': document.getElementById('key').value }, body: JSON.stringify({ op: 'import', docs: part }) });
+    var j = await r.json().catch(function () { return null; });
+    if (!r.ok || !j || j.error) throw new Error((j && j.error && j.error.message) || ('server error ' + r.status));
+  }
+}
+async function run(n) {
+  var s = STEPS[n], btn = document.getElementById('b' + n);
+  if (!document.getElementById('key').value) { log('Type the setup key first.'); return; }
+  var pw = document.getElementById(s.pw).value;
+  if (!pw) { log('Type the password for step ' + n + '.'); return; }
+  btn.disabled = true;
+  try {
+    var app = firebase.apps.find(function (a) { return a.name === s.app; }) || firebase.initializeApp(s.cfg, s.app);
+    log('Step ' + n + ': signing in to Firebase…');
+    await app.auth().signInWithEmailAndPassword(s.email, pw);
+    var fs = app.firestore(), root = fs.doc(ROOT), total = 0;
+    if (s.mainDoc) {
+      var m = await root.get();
+      if (m.exists) {
+        var d = conv(m.data());
+        if (Array.isArray(d.sales) && d.sales.length) log('  note: the old shop document still holds ' + d.sales.length + ' sales from before the sales list; the app moves them by itself.');
+        await send([{ p: ROOT, d: d }]); total++;
+        log('  shop document (stock, cash, settings): copied');
+      } else log('  shop document: not found');
+    }
+    for (var i = 0; i < s.cols.length; i++) {
+      var c = s.cols[i], snap = await root.collection(c).get();
+      var docs = snap.docs.map(function (x) { return { p: ROOT + '/' + c + '/' + x.id, d: conv(x.data()) }; });
+      await send(docs); total += docs.length;
+      log('  ' + c + ': ' + docs.length + ' copied');
+    }
+    await app.auth().signOut();
+    log('Step ' + n + ' done: ' + total + ' documents.');
+  } catch (e) {
+    log('Step ' + n + ' FAILED: ' + ((e && (e.code || e.message)) || e));
+  }
+  btn.disabled = false;
+}
+</script>
+</body></html>
