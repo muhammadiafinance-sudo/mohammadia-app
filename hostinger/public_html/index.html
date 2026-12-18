@@ -3027,14 +3027,15 @@ body:has(#loginScreen:not([style*="none"])){padding-bottom:0!important}
   <aside class="nl-hero" aria-hidden="true">
     <div class="nl-brand">
       <span class="nl-logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/><path d="M3 19h18"/></svg></span>
-      <span class="nl-bname">Mohammadia <b>Shop &amp; Bank</b></span>
+      <span class="nl-bname">Mohammadia <b>Shop, Bank &amp; Sunnah</b></span>
     </div>
     <div class="nl-pitch">
       <h2>Every taka,<br>counted and safe.</h2>
-      <p>Sales, stock, daily cash and daily hisab for the shop, and the bank booth, in one app.</p>
+      <p>Sales, stock, daily cash and daily hisab for the shop, the bank booth and Sunnah, in one app.</p>
       <ul class="nl-feats">
         <li><i><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></i><span><b>Bank</b>DBBL hisab, dashboard, remittance and forms</span></li>
         <li><i><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M10 20v-5h4v5"/></svg></i><span><b>Shop</b>Sales, stock, daily cash and the daily hisab sheet</span></li>
+        <li><i><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></i><span><b>Sunnah</b>Remittance and the Sunnah ledger</span></li>
       </ul>
     </div>
     <div class="nl-hero-foot">&copy; 2026 Mohammadia Library &amp; Computer</div>
@@ -3043,11 +3044,11 @@ body:has(#loginScreen:not([style*="none"])){padding-bottom:0!important}
 
   <main class="nl-main">
     <section class="nl-card" aria-labelledby="bkTitle">
-      <div class="nl-mobile-brand"><span class="nl-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/><path d="M3 19h18"/></svg></span>Mohammadia <b>Shop &amp; Bank</b></div>
+      <div class="nl-mobile-brand"><span class="nl-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-5h6v5"/><path d="M3 19h18"/></svg></span>Mohammadia <b>Shop, Bank &amp; Sunnah</b></div>
       <h1 class="nl-title" id="bkTitle">Welcome back</h1>
       <p class="nl-sub">Choose your account, then enter its password.</p>
 
-      <div class="nl-roles" role="tablist" aria-label="Account type">
+      <div class="nl-roles three" role="tablist" aria-label="Account type">
         <button type="button" class="nl-role active" id="roleBtnAdmin" role="tab" aria-selected="true" onclick="selectLoginRole('admin')">
           <span class="nl-ric"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M10 20v-5h4v5"/></svg></span>
           <span class="nl-rt">Shop</span>
@@ -3056,6 +3057,11 @@ body:has(#loginScreen:not([style*="none"])){padding-bottom:0!important}
         <button type="button" class="nl-role" id="roleBtnBank" role="tab" aria-selected="false" onclick="selectLoginRole('bank')">
           <span class="nl-ric"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg></span>
           <span class="nl-rt">Bank</span>
+          <span class="nl-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+        <button type="button" class="nl-role" id="roleBtnSunnah" role="tab" aria-selected="false" onclick="selectLoginRole('sunnah')">
+          <span class="nl-ric"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></span>
+          <span class="nl-rt">Sunnah</span>
           <span class="nl-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span>
         </button>
       </div>
@@ -3689,6 +3695,7 @@ function stampSale(o){return {...o,_u:firebase.firestore.FieldValue.serverTimest
 // Which Firebase account is which role. Must match firestore.rules.
 const ROLE_EMAILS = {'muhammadiafinance+admin@gmail.com':'admin','muhammadiafinance+employee@gmail.com':'employee'};
 const BANK_EMAIL = 'muhammadiafinance+bank@gmail.com';   // Bank login: opens bank.html
+const SUNNAH_EMAIL = 'muhammadiafinance+sunnah@gmail.com';   // Sunnah login: opens sunnah.html
 </script>
 
 <script>
@@ -3920,8 +3927,9 @@ function selectLoginRole(role){
 
   roleBtnAdmin.setAttribute('aria-selected',role==='admin'?'true':'false');
 
-  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock, daily cash & daily hisab — full access.':role==='bank'?'DBBL daily hisab, remittance & bank dashboard.':'Sales & stock — staff access.';
+  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock, daily cash & daily hisab — full access.':role==='bank'?'DBBL daily hisab, remittance & bank dashboard.':role==='sunnah'?'Remittance & Sunnah ledger.':'Sales & stock — staff access.';
   var rb=$('roleBtnBank');if(rb){rb.classList.toggle('active',role==='bank');rb.setAttribute('aria-selected',role==='bank'?'true':'false')}
+  var rs=$('roleBtnSunnah');if(rs){rs.classList.toggle('active',role==='sunnah');rs.setAttribute('aria-selected',role==='sunnah'?'true':'false')}
   document.querySelectorAll('.lg-dots .lgd').forEach(function(b){var on=b.dataset.role===role;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});
   loginError.classList.remove('show');
 }
@@ -3945,6 +3953,7 @@ async function doLogin(){
   let ok=false;
   try{
     if(loginRoleChoice==='bank'){await fbAuth.signInWithEmailAndPassword(BANK_EMAIL,pw);loginPassword.value='';location.href='bank.html';return}
+    if(loginRoleChoice==='sunnah'){await fbAuth.signInWithEmailAndPassword(SUNNAH_EMAIL,pw);loginPassword.value='';location.href='sunnah.html';return}
     const cred=await fbAuth.signInWithEmailAndPassword(emailForRole(loginRoleChoice),pw);
     const role=roleOfUser(cred.user);
     if(!role){await fbAuth.signOut();throw {code:'app/no-role'}}
@@ -8552,6 +8561,7 @@ window.addEventListener('resize',()=>{if(window.innerWidth>960)closeSidebar()});
   let user=null;
   try{user=await new Promise(res=>{const un=fbAuth.onAuthStateChanged(u=>{un();res(u)})})}catch(e){}
   if(user&&String(user.email||'').toLowerCase()===BANK_EMAIL){location.replace('bank.html');return}
+  if(user&&String(user.email||'').toLowerCase()===SUNNAH_EMAIL){location.replace('sunnah.html');return}
   let role=user?roleOfUser(user):null;
   if(user&&!role){try{await fbAuth.signOut()}catch(e){}user=null}
   let msg='';

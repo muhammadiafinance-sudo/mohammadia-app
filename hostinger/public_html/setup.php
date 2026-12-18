@@ -63,7 +63,7 @@ button{margin-top:20px;width:100%;padding:12px;border:0;border-radius:8px;backgr
 a{color:#1a73e8}
 </style></head><body><div class="box">
 <h1>Mohammadia — setup</h1>
-<p>Creates the database tables and sets the passwords of the two logins (Shop and Bank). Leave a password empty to keep it as it is. Setting a password signs that login out on every device.</p>
+<p>Creates the database tables and sets the passwords of the logins (Shop, Bank and Sunnah). Leave a password empty to keep it as it is. Setting a password signs that login out on every device.</p>
 <?php foreach ($msgs as $m) echo '<div class="ok">' . h($m) . '</div>'; foreach ($errs as $m) echo '<div class="err">' . h($m) . '</div>'; ?>
 <?php if (!$keyOk) echo '<div class="err">Put your own SETUP_KEY (16 characters or more) into api/config.php, then reload this page.</div>'; ?>
 <form method="post" autocomplete="off">

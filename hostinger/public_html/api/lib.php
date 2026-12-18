@@ -14,11 +14,12 @@ ini_set('serialize_precision', '-1');   // numbers come back exactly as they wer
 const SESSION_COOKIE = 'mh_sess';
 const SESSION_DAYS = 60;
 
-/* The two logins (Shop and Bank; the old Employee login is switched off). The emails are only internal names (the login page never shows them);
+/* The logins: Shop, Bank and Sunnah (the old Employee login is switched off). The emails are only internal names (the login page never shows them);
    they match the role lists already inside the two apps. */
 const ACCOUNTS = [
     'shop'     => ['email' => 'muhammadiafinance+admin@gmail.com',    'label' => 'Shop'],
     'bank'     => ['email' => 'muhammadiafinance+bank@gmail.com',     'label' => 'Bank'],
+    'sunnah'   => ['email' => 'muhammadiafinance+sunnah@gmail.com',   'label' => 'Sunnah'],
 ];
 
 function pdo(): PDO
@@ -113,6 +114,8 @@ function allowed(string $account, string $col, string $id, string $what): bool
     if ($col === 'mohammadia_library') {
         return $id === 'main_db' && $shopStaff && $what !== 'delete';
     }
+    // the Sunnah app keeps everything in one document: users/sunnah
+    if ($col === 'users') return $account === 'sunnah' && $id === 'sunnah' && $what !== 'delete';
     if (strpos($col, ROOT . '/') !== 0) return false;
     $sub = substr($col, strlen(ROOT) + 1);
     if (strpos($sub, '/') !== false) return false;          // nothing deeper than one level

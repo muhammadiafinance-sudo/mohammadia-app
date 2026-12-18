@@ -53,18 +53,30 @@ button:disabled{opacity:.5;cursor:default}
 <button type="button" id="b3" onclick="run(3)">Copy shop hisab data</button>
 </div>
 
+<div class="step">
+<h2>4 · Sunnah <small>(Firebase project sunnah-b8440)</small></h2>
+<p>Everything in the Sunnah app: remittances, payments, accounts, settings and the PIN.</p>
+<label>Email of the old <b>Sunnah</b> login</label>
+<input type="email" id="emSunnah" autocomplete="off">
+<label>Its old password</label>
+<input type="password" id="pwSunnah" autocomplete="off">
+<button type="button" id="b4" onclick="run(4)">Copy Sunnah data</button>
+</div>
+
 <div id="log">Ready.</div>
-<p style="margin-top:14px">When all three are done, open <a href="./">the app</a>. You can delete this file (migrate.html) from the server afterwards.</p>
+<p style="margin-top:14px">When all the steps are done, open <a href="./">the app</a>. You can delete this file (migrate.html) from the server afterwards.</p>
 </div>
 <script>
-/* The two old Firebase projects (their configs are public; the passwords protect the data). */
+/* The old Firebase projects (their configs are public; the passwords protect the data). */
 var POS_CFG = { apiKey: "AIzaSyDCc9RXZKQqK_jHB5iV2cLWmt85yZ4Pd_0", authDomain: "mohammadia-stock.firebaseapp.com", projectId: "mohammadia-stock", storageBucket: "mohammadia-stock.firebasestorage.app", messagingSenderId: "140773236118", appId: "1:140773236118:web:1b408f5610bb58404a51b7" };
 var HISAB_CFG = { apiKey: "AIzaSyBs1LNBo6dike00ziFUdggkEjWkLIHghnY", authDomain: "bahi-436c2.firebaseapp.com", projectId: "bahi-436c2", storageBucket: "bahi-436c2.firebasestorage.app", messagingSenderId: "77576875080", appId: "1:77576875080:web:627edf58787bbaa655fc7d" };
+var SUNNAH_CFG = { apiKey: "AIzaSyBwp5kTUixzMAOkmjEynw6Lo05y7BOQ1_w", authDomain: "sunnah-b8440.firebaseapp.com", projectId: "sunnah-b8440", storageBucket: "sunnah-b8440.firebasestorage.app", messagingSenderId: "794681032624", appId: "1:794681032624:web:883877daa262b2ca4fe075" };
 var ROOT = 'mohammadia_library/main_db';
 var STEPS = {
   1: { cfg: POS_CFG, app: 'pos', email: 'muhammadiafinance+admin@gmail.com', pw: 'pwShop', mainDoc: true, cols: ['sales', 'warranty'] },
   2: { cfg: HISAB_CFG, app: 'hisab-bank', email: 'muhammadiafinance+bank@gmail.com', pw: 'pwBank', cols: ['hisab_dbbl', 'hisab_dbbl_trash'] },
-  3: { cfg: HISAB_CFG, app: 'hisab-shop', email: 'muhammadiafinance+shop@gmail.com', pw: 'pwHisab', cols: ['hisab_daily', 'hisab_daily_trash', 'sm_months', 'sm_config'] }
+  3: { cfg: HISAB_CFG, app: 'hisab-shop', email: 'muhammadiafinance+shop@gmail.com', pw: 'pwHisab', cols: ['hisab_daily', 'hisab_daily_trash', 'sm_months', 'sm_config'] },
+  4: { cfg: SUNNAH_CFG, app: 'sunnah', emailField: 'emSunnah', pw: 'pwSunnah', sunnah: true, cols: [] }
 };
 function log(t) { var l = document.getElementById('log'); l.textContent += '\n' + t; l.scrollTop = l.scrollHeight; }
 
@@ -95,8 +107,16 @@ async function run(n) {
   try {
     var app = firebase.apps.find(function (a) { return a.name === s.app; }) || firebase.initializeApp(s.cfg, s.app);
     log('Step ' + n + ': signing in to Firebase…');
-    await app.auth().signInWithEmailAndPassword(s.email, pw);
+    var email = s.emailField ? document.getElementById(s.emailField).value.trim() : s.email;
+    if (!email) throw new Error('type the email for step ' + n);
+    var cred = await app.auth().signInWithEmailAndPassword(email, pw);
     var fs = app.firestore(), root = fs.doc(ROOT), total = 0;
+    if (s.sunnah) {   // the whole Sunnah app is one document: users/{uid} -> users/sunnah here
+      var u = await fs.collection('users').doc(cred.user.uid).get();
+      if (!u.exists) throw new Error('no Sunnah data found for this login');
+      await send([{ p: 'users/sunnah', d: conv(u.data()) }]); total++;
+      log('  Sunnah data: copied');
+    }
     if (s.mainDoc) {
       var m = await root.get();
       if (m.exists) {

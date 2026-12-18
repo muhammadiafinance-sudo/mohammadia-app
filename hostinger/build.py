@@ -4,8 +4,9 @@
     python3 hostinger/build.py [path/to/mohammadia-app/index.html] [path/to/ShopBankHisab/index.html]
 
   * public_html/index.html  <- the POS app (mohammadia-app/index.html)
-        - one login page: Shop · Employee · Bank
+        - one login page: Shop · Bank · Sunnah (Employee switched off)
         - Bank goes to bank.html; Shop gets "Hisab Dashboard" and "Daily Hisab" in its sidebar
+  * public_html/sunnah.html <- the Sunnah app (muhammadiafinance-sudo/siam), for the Sunnah login
   * public_html/bank.html   <- the Bank portal + shop hisab app (ShopBankHisab/index.html)
         - opened on its own for the Bank login
         - opened inside the POS (bank.html?embed=daily) for the shop's hisab pages
@@ -86,7 +87,8 @@ def build_pos():
     d.rep(FIREBASE_TAGS, SHIM_TAG)
     d.rep("const ROLE_EMAILS = {'muhammadiafinance+admin@gmail.com':'admin','muhammadiafinance+employee@gmail.com':'employee'};",
           "const ROLE_EMAILS = {'muhammadiafinance+admin@gmail.com':'admin','muhammadiafinance+employee@gmail.com':'employee'};\n"
-          "const BANK_EMAIL = 'muhammadiafinance+bank@gmail.com';   // Bank login: opens bank.html")
+          "const BANK_EMAIL = 'muhammadiafinance+bank@gmail.com';   // Bank login: opens bank.html\n"
+          "const SUNNAH_EMAIL = 'muhammadiafinance+sunnah@gmail.com';   // Sunnah login: opens sunnah.html")
     # when the password was last changed: now from our own server
     d.rep_func('async function passwordChangedAt(user){', '/* A permanent id for this device',
                'async function passwordChangedAt(user){return +(user&&user.passwordUpdatedAt)||0}\n')
@@ -103,10 +105,12 @@ def build_pos():
     d.rep("  pwToggleBtn.textContent = inp.type==='password' ? '👁️' : '🙈';",
           "  pwToggleBtn.innerHTML = inp.type==='password' ? " + repr(EYE) + " : " + repr(EYE_OFF) + ";")
     d.rep("  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock & daily cash — full access.':'Sales & stock — staff access.';",
-          "  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock, daily cash & daily hisab — full access.':role==='bank'?'DBBL daily hisab, remittance & bank dashboard.':'Sales & stock — staff access.';\n"
-          "  var rb=$('roleBtnBank');if(rb){rb.classList.toggle('active',role==='bank');rb.setAttribute('aria-selected',role==='bank'?'true':'false')}")
+          "  var rd=$('bkRoleDesc');if(rd)rd.textContent=role==='admin'?'Sales, stock, daily cash & daily hisab — full access.':role==='bank'?'DBBL daily hisab, remittance & bank dashboard.':role==='sunnah'?'Remittance & Sunnah ledger.':'Sales & stock — staff access.';\n"
+          "  var rb=$('roleBtnBank');if(rb){rb.classList.toggle('active',role==='bank');rb.setAttribute('aria-selected',role==='bank'?'true':'false')}\n"
+          "  var rs=$('roleBtnSunnah');if(rs){rs.classList.toggle('active',role==='sunnah');rs.setAttribute('aria-selected',role==='sunnah'?'true':'false')}")
     d.rep("    const cred=await fbAuth.signInWithEmailAndPassword(emailForRole(loginRoleChoice),pw);",
           "    if(loginRoleChoice==='bank'){await fbAuth.signInWithEmailAndPassword(BANK_EMAIL,pw);loginPassword.value='';location.href='bank.html';return}\n"
+          "    if(loginRoleChoice==='sunnah'){await fbAuth.signInWithEmailAndPassword(SUNNAH_EMAIL,pw);loginPassword.value='';location.href='sunnah.html';return}\n"
           "    const cred=await fbAuth.signInWithEmailAndPassword(emailForRole(loginRoleChoice),pw);")
     d.rep_func('async function forgotPassword(){', 'function toggleLoginPw(){',
                "async function forgotPassword(){\n"
@@ -116,6 +120,7 @@ def build_pos():
     # a signed-in Bank user who opens the shop address goes to the Bank portal
     d.rep("  let role=user?roleOfUser(user):null;\n  if(user&&!role){try{await fbAuth.signOut()}catch(e){}user=null}",
           "  if(user&&String(user.email||'').toLowerCase()===BANK_EMAIL){location.replace('bank.html');return}\n"
+          "  if(user&&String(user.email||'').toLowerCase()===SUNNAH_EMAIL){location.replace('sunnah.html');return}\n"
           "  let role=user?roleOfUser(user):null;\n  if(user&&!role){try{await fbAuth.signOut()}catch(e){}user=null}")
 
     # ---- Change Password: type the current and the new password (no email link any more) ----
@@ -241,11 +246,30 @@ def build_hisab():
     return d.s
 
 
+SUNNAH_SRC = os.path.join(HERE, 'src', 'sunnah-index.html')
+
+
+def build_sunnah():
+    """public_html/sunnah.html <- the Sunnah app (muhammadiafinance-sudo/siam index.html), Sunnah login only."""
+    d = Doc(SUNNAH_SRC, 'Sunnah index.html')
+    d.rep('<script src="firebase-config.js"></script>\n<script src="vendor/firebase.js"></script>',
+          "<script>window.FIREBASE_CONFIG={projectId:'mysql'};</script>\n" + SHIM_TAG + '\n<script src="js/fbmod.js"></script>')
+    d.rep('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="sunnah.webmanifest">')
+    d.rep('href="icons/favicon-32.png"', 'href="sunnah-icons/favicon-32.png"')
+    d.rep('href="icons/apple-touch-icon.png"', 'href="sunnah-icons/apple-touch-icon.png"')
+    d.rep('src="icons/icon-192.png"', 'src="sunnah-icons/icon-192.png"')
+    # its own login form is never shown: signing in happens on the one login page (index.html)
+    d.rep('function showAuthGate(on){', "function showAuthGate(on){if(on){location.replace('./');return}")
+    d.rep_first('</head>', '<style>#auth{display:none!important}</style>\n</head>')
+    return d.s
+
+
 def main():
     pos = build_pos()
     hisab = build_hisab()
-    for name, html in (('index.html', pos), ('bank.html', hisab)):
-        if 'gstatic.com/firebasejs' in html:
+    sunnah = build_sunnah()
+    for name, html in (('index.html', pos), ('bank.html', hisab), ('sunnah.html', sunnah)):
+        if 'gstatic.com/firebasejs' in html or 'vendor/firebase.js' in html:
             sys.exit('build: Firebase SDK still loaded in ' + name)
         open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html)
         print('wrote public_html/%s (%d KB)' % (name, len(html.encode('utf-8')) // 1024))
